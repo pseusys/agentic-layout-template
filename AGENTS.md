@@ -128,9 +128,6 @@ Full index: [`memory/README.md`](memory/README.md).
 
 Full versions of all of these: [`memory/dos-and-donts.md`](memory/dos-and-donts.md).
 
-> Pro-tip: when chaining several actions, pipe them so you don't stall on an interactive permission prompt — a wait for approval can cost hours.
-> Ask for the pre-approved command list to be extended when something you need is missing.
-
 ## Responding rules — how to report back
 
 <!--

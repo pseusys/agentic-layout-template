@@ -26,6 +26,7 @@ Chores that are **repetitive, mechanical, and verifiable**:
 - data or artifact regeneration with a fixed set of steps
 - summaries and reports that are assembled the same way every time
 - setup and teardown sequences that are easy to get subtly wrong
+- deploying a binary or pulling remote logs
 
 Not here: anything needing judgment, anything run once, and anything belonging to the project itself rather than to working on it.
 
@@ -58,12 +59,6 @@ An unused script rots faster than an unread document: it fails by giving a confi
 ```bash
 ruff check --config memory/scripts/ruff.toml memory/scripts/
 ```
-
-## The same rule in CI
-
-A `run:` block is a script living in YAML: it cannot be linted, run locally, or tested.
-Keep `run:` to one short command and put anything longer in [`../.github/scripts/`](../.github/scripts/).
-The first script to land there also brings the `shellcheck` config and its CI step, which do not exist yet — see [`coding-guidelines.md`](coding-guidelines.md).
 
 ## The scripts that exist
 

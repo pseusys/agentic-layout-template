@@ -43,27 +43,6 @@ It is the sequence the rest of the layout is built to support.
 
 ---
 
-## Phase 0 — copy it in
-
-Copy the template's contents to the target repo root: `README.md`, `AGENTS.md`, `TODO.md`, `CHANGELOG.md`, `.markdownlint.jsonc`, `.gitignore`, `.github/`, and `memory/`.
-Do **not** copy this `QUICKSTART.md` — it is instructions for the adaptation, not part of the layout.
-
-If the target repo already has `.github/workflows/`, add `lint.yaml` alongside what is there rather than replacing anything, and merge `.gitignore` rather than overwriting it.
-
-If the target repo already has a `README.md` or `CHANGELOG.md`, keep the existing content and merge it into the template's structure rather than overwriting.
-Existing content is evidence; the template is only a shape.
-
-Then run the verifier once, before changing anything:
-
-```bash
-python memory/scripts/verify_memory.py
-```
-
-It should pass.
-If it does not, the copy is incomplete, and you want to know that now rather than after an hour of writing.
-
----
-
 ## Phase 1 — harvest before you ask
 
 **Do not ask the user anything you can find out yourself.**

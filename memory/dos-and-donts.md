@@ -26,6 +26,10 @@ How the code itself is written, per language, is in [`coding-guidelines.md`](cod
 **DO prefer editing over adding.**
 Extend an existing function rather than creating a new one, unless the abstraction is used in at least two places.
 
+**DO delete code eagerly.**
+Whenever a piece of code becomes obsolete, legacy, no longer used: it should be deleted.
+Note, that deleting it does not mean removing it forever: the code will stay in git history and can be restored any time.
+
 **DON'T abstract prematurely.**
 Three similar lines beat a helper used once.
 

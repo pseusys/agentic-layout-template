@@ -111,26 +111,24 @@ shell=bash
 enable=all
 ```
 
-- **`shell=bash`** — every script is checked as bash, whatever its shebang says or fails to say.
-  One dialect decision for the project, rather than a per-file accident.
-- **`enable=all`** — the optional checks run as well as the default set.
-  Those are the ones that catch quiet failures rather than syntax errors: unhandled `case` branches, masked exit codes, `set -e` suppressed by a function call, `which` instead of `command -v`, unbraced and unquoted variables.
-- **Expect `require-double-brackets` to fire.**
-  `enable=all` turns it on under bash, and it asks for `[[ ]]` over `[ ]` everywhere.
-  Intended, but it is the largest diff on a script written before the config existed.
-- **Expect `check-unassigned-uppercase` on variables the CI runner injects**, such as `$GITHUB_SHA`.
-  Those are assigned, just not in the file.
-- **Silence a check per file with `# shellcheck disable=SCxxxx`, and the reason beside it.**
-  A bare `disable` is indistinguishable from someone who did not read the warning.
-  A check that is wrong project-wide goes off in `.shellcheckrc`, not in every file that trips it.
-- **A script that grows past what `shellcheck` can reason about should have been Python** — see [`automation-scripts.md`](automation-scripts.md).
+- **Linted with `shellcheck`.**
+  A script that grows past what `shellcheck` can reason about should have been Python — see [`automation-scripts.md`](automation-scripts.md).
 
 ## Dockerfiles
 
 <!-- DELETE THIS SECTION if the project has no containers. -->
 
-- **Standard rules, no house dialect.**
-- **Linted with `hadolint`**, configured in `.hadolint.yaml`.
+There are no shell scripts here yet, so there is no `.hadolint.yaml` either — see *No config for a language nobody writes* below.
+When the first script lands, create `.hadolint.yaml` at the repository root containing:
+
+```text
+ignored:
+  - DL3007  # Docker image tag pins — eval images, not production
+  - DL3008  # apt-get version pins — eval images, not production
+  - DL3013  # pip version pins — eval images
+```
+
+- **Linted with `hadolint`.**
 
 ## Markdown
 
@@ -186,10 +184,6 @@ A language with no row is a language with no enforcement, which means the rules 
 
 **A linter config is committed in the same commit as the first file it lints, and not before.**
 
-A `.shellcheckrc` with no shell scripts has never run and cannot fail, so it is untrustworthy when the first real script arrives under it.
-It is a stub — see [`README.md`](README.md) — but one that looks like infrastructure, so nobody deletes it.
-The same goes for a CI job scanning an empty directory.
-
 Rules for a language may be written here **before** the language arrives, because a guideline is read as advice.
 A config and a CI job are enforcement, and enforcement with nothing to enforce is theatre.
 
@@ -203,10 +197,6 @@ ruff check --config memory/scripts/ruff.toml memory/scripts/
 
 [`scripts/ruff.toml`](scripts/ruff.toml) selects rules that map to the guidelines above rather than a generic preset: `PLR2004` is "named constants", `PLC0415` is "imports at the top", `ANN` is "type hints", `I` is import ordering.
 Each is commented with the guideline it enforces.
-
-That mapping is the point.
-Linting the first version of `verify_memory.py` failed on three magic numbers, which became `MEMORY_DOC_DEPTH`, `KEYWORDS_HEADER_LINES` and `MAX_CONSECUTIVE_BLANKS`.
-A guideline that cannot catch its author is not being enforced.
 
 The same commands run in CI, in [`../.github/workflows/lint.yaml`](../.github/workflows/lint.yaml).
 CI runs what you can run locally and nothing extra, or a failure cannot be reproduced by the person it lands on.
