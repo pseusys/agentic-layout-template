@@ -1,6 +1,6 @@
 # Keyword index — what to read, and when
 
-*keywords: keyword index, routing, triggers, when to read, what to read*
+*keywords:* keyword index, routing, triggers, when to read, what to read
 
 A lookup from **the words that show up in a request** to **the documents that answer them**.
 
@@ -42,7 +42,7 @@ If two rows match, read both; if none do, read nothing extra and proceed.
 -->
 
 | Trigger words | Read |
-|---|---|
+| --- | --- |
 | new idea, proposal, why don't we, have we tried, suggestion, improvement | [`rejected-ideas.md`](rejected-ideas.md) |
 | encoding, unicode, path, shell, venv, import error, works on my machine, crash on startup | [`gotchas.md`](gotchas.md) |
 | how do I run, command, invocation, flags, rebuild, entrypoint, script to run | [`commands.md`](commands.md) |

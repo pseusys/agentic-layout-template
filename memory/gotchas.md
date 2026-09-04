@@ -1,6 +1,6 @@
 # Gotchas
 
-*keywords: <platform>, encoding, environment traps, import error, path*
+*keywords:* <platform>, encoding, environment traps, import error, path
 
 Platform and environment traps that have cost real debugging time.
 

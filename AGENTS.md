@@ -67,7 +67,7 @@ Documentation is updated in the same step as the change, not after step 9.
 -->
 
 | I need to… | Go to |
-|---|---|
+| --- | --- |
 | Know which docs this task needs | [`memory/keywords.md`](memory/keywords.md) |
 | Know the house rules before editing | [`memory/dos-and-donts.md`](memory/dos-and-donts.md) |
 | Write code in one of this project's languages | [`memory/coding-guidelines.md`](memory/coding-guidelines.md) |
@@ -151,7 +151,7 @@ Cut the preamble, the recap of what you were asked, and the narration of what yo
 Anything less important goes *below* it, clearly marked as detail.
 
 | section | content |
-|---|---|
+| --- | --- |
 | **Done** | What you actually did. |
 | **Results** | The numbers — **as a table or chart** wherever one fits. |
 | **Needs attention** | What is wrong, risky, or awaiting a decision from the owner. Say plainly if there is nothing. |

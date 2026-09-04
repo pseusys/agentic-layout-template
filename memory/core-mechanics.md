@@ -1,6 +1,6 @@
 # Core mechanics — how the central decision is made
 
-*keywords: <mechanism-name>, <entry-condition>, <exit-condition>, <gate>, source of truth*
+*keywords:* <mechanism-name>, <entry-condition>, <exit-condition>, <gate>, source of truth
 
 <!--
   RENAME THIS FILE after the mechanism it describes once the mechanism has a name.
@@ -94,5 +94,5 @@
 -->
 
 | Tunable | Value | Read in | What it does |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | <!-- name --> | <!-- value --> | <!-- file:symbol --> | <!-- effect --> |

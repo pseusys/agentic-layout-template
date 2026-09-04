@@ -1,6 +1,6 @@
 # Automation scripts
 
-*keywords: automation, scripts, verify_memory, repetitive, tooling, helper script*
+*keywords:* automation, scripts, verify_memory, repetitive, tooling, helper script
 
 Recurring chores live in [`scripts/`](scripts/) as small Python programs, not in an agent's short-term memory.
 
@@ -63,7 +63,7 @@ ruff check --config memory/scripts/ruff.toml memory/scripts/
 ## The scripts that exist
 
 | Script | What it does |
-|---|---|
+| --- | --- |
 | [`scripts/verify_memory.py`](scripts/verify_memory.py) | Checks that internal links resolve, that the two indexes match the files on disk, and that the markdown house rules hold. Run it before committing a documentation change. |
 | [`scripts/ruff.toml`](scripts/ruff.toml) | Not a script: the lint config for this directory, and the worked example behind `coding-guidelines.md`. |
 

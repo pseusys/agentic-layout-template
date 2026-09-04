@@ -1,6 +1,6 @@
 # DOs and DON'Ts
 
-*keywords: coding standards, conventions, workflow, markdown, linting, evidence, pre-registration*
+*keywords:* coding standards, conventions, workflow, markdown, linting, evidence, pre-registration
 
 <!-- PLACEHOLDER: extend the keywords line above with this project's own terms. -->
 
@@ -102,10 +102,13 @@ Structural problems fail the run; style problems warn unless you pass `--strict`
 A pre-commit hook (`python memory/scripts/verify_memory.py --quiet`) or one CI step keeps this true after the third week.
 
 The full rule set is in [`../.markdownlint.jsonc`](../.markdownlint.jsonc), for editors and for `markdownlint-cli2` if this project has Node available.
+It sets `default: true`, so a markdownlint upgrade can add a rule and fail a build that passed yesterday; that is intended, and the fix is to satisfy the new rule rather than to pin the old version.
 `verify_memory.py` enforces the subset that matters with no dependencies at all.
 The rules worth knowing without opening the config:
 
 - ATX headings (`##`), never underlines
+- table pipes padded with single spaces, delimiter rows written `| --- |`
+- the `*keywords:*` label italic, the terms after it plain, so the line is not read as a heading
 - fenced code blocks with backticks, always with a language tag
 - dashes for bullets, two-space indent for nesting
 - one blank line between blocks, never two

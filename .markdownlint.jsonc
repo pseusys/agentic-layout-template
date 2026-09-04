@@ -9,7 +9,14 @@
 // resolution, index/file agreement, and one-sentence-per-line. Prefer the
 // script as the gate; this file is for the squiggles while you type.
 {
+  // Every rule on, including ones added by future markdownlint releases. That
+  // is deliberate: a new rule surfaces as work rather than staying invisible.
+  // It also means an upgrade can fail a build that passed yesterday, so pin
+  // the styles that matter (below) rather than relying on "consistent".
   "default": true,
+
+  // Tables: pipes padded with single spaces, delimiter rows written `| --- |`.
+  "MD060": { "style": "compact" },
 
   // Sentences are the unit of a line here, so lines are as long as sentences.
   // See "Documentation" in memory/dos-and-donts.md for why.

@@ -1,6 +1,6 @@
 # Rejected ideas — do not re-propose without new evidence
 
-*keywords: rejected, tried, did not work, negative result, reopen, settled*
+*keywords:* rejected, tried, did not work, negative result, reopen, settled
 
 Decisions to NOT do something, recorded so they are not rediscovered and re-argued from scratch.
 Open questions live in [`../TODO.md`](../TODO.md); this file is for settled ones.

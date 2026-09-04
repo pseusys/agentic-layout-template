@@ -13,7 +13,8 @@ on:
       - 'memory/**'
       - '**.md'
       - '.markdownlint.jsonc'
-      - '.github/workflows/lint.yaml'
+      - '.github/workflows/**'
+      - '.github/actionlint.yaml'
       - '.github/scripts/**'
 
 # PLACEHOLDER: replace `main` below with this repository's default branch.
@@ -31,6 +32,11 @@ jobs:
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
+
+      # Also runs shellcheck over every `run:` block, which is why a `run:`
+      # longer than a command belongs in .github/scripts/ instead.
+      - name: Lint workflows 🧪
+        uses: raven-actions/actionlint@v2
 
       - name: Lint markdown 📝
         uses: DavidAnson/markdownlint-cli2-action@v19

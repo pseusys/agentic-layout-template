@@ -74,7 +74,7 @@ LEADING_EMPHASIS = re_compile(r"^\s*[*_]{1,2}")
 ORDINAL = re_compile(r"^\s*(?:[-*+]|[A-Za-z]{0,2}\d+[a-z]?\.|\d+\.)\s+")
 ABBREV = re_compile(r"(?:e\.g|i\.e|etc|vs|cf|approx|al|resp|Dr|Mr|Mrs|Ms|No|Fig|Sec|Ch|St|Inc|Ltd|Jr|Sr|a\.m|p\.m)\.$", IGNORECASE)
 SENTENCE_BREAK = re_compile(r"""[.!?]["')\]]?\s+(?=["'(\[]?[A-Z])""")
-KEYWORDS_LINE = re_compile(r"^\*keywords:.+\*\s*$", MULTILINE)
+KEYWORDS_LINE = re_compile(r"^\*keywords:\*\s+\S.*$", MULTILINE)
 
 
 def blank(match: Match[str]) -> str:

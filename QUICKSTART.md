@@ -15,7 +15,7 @@ Four documents and a knowledge base, each with one job.
 The split is the point: when a fact has exactly one correct home, it gets written down instead of re-derived, and it gets found instead of re-discovered.
 
 | File | Its one job | Rots if… |
-|---|---|---|
+| --- | --- | --- |
 | `README.md` | what this is, for a human arriving cold | it oversells the numbers |
 | `AGENTS.md` | orientation, routing and working rules, for an agent arriving cold | it accumulates depth instead of pointers |
 | `TODO.md` | open work only, tiered by *when it can happen* | finished items stay |
@@ -186,7 +186,7 @@ Write the language's rules in `memory/coding-guidelines.md` now if you like — 
 Then prune what the four core documents assume and this project does not have:
 
 | Delete | When |
-|---|---|
+| --- | --- |
 | `TODO.md` NOT DEPLOYED section | the repo *is* the deployment |
 | a `TODO.md` tier | it is empty by construction, not merely empty today |
 | `README.md` Deployment section | nothing is deployed |

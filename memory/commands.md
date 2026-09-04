@@ -1,6 +1,6 @@
 # Commands
 
-*keywords: commands, invocation, flags, entrypoint, rebuild, test command*
+*keywords:* commands, invocation, flags, entrypoint, rebuild, test command
 
 Every routine invocation, with the flags actually used.
 [`../README.md`](../README.md) carries the short list for humans; this is the full reference agents copy from.
@@ -63,6 +63,8 @@ python memory/scripts/verify_memory.py # docs: links, indexes, markdown rules
 
 ```bash
 ruff check --config memory/scripts/ruff.toml memory/scripts/   # the automation scripts here
+actionlint                                                     # workflows, plus shellcheck on run: blocks
+npx markdownlint-cli2 "**/*.md"                                # markdown, if Node is available
 <project-linters>                                              # one line per language in use
 ```
 

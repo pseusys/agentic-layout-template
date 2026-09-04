@@ -1,6 +1,6 @@
 # Knowledge base
 
-*keywords: memory, knowledge base, index, growing memory, new doc*
+*keywords:* memory, knowledge base, index, growing memory, new doc
 
 Everything that would otherwise inflate `AGENTS.md`, `CHANGELOG.md` or a code docstring.
 Start with [`../AGENTS.md`](../AGENTS.md) for orientation; come here for depth.
@@ -23,7 +23,7 @@ Start with [`../AGENTS.md`](../AGENTS.md) for orientation; come here for depth.
 ## Rules and routing
 
 | File | What's in it |
-|---|---|
+| --- | --- |
 | [`keywords.md`](keywords.md) | Which document to read when, keyed by the words that appear in a request. |
 | [`dos-and-donts.md`](dos-and-donts.md) | House rules: workflow, doc conventions, evidence standards, what to re-run after a change. |
 | [`coding-guidelines.md`](coding-guidelines.md) | How code is written here, per language, and the linter and config that enforce each set. |
@@ -32,21 +32,21 @@ Start with [`../AGENTS.md`](../AGENTS.md) for orientation; come here for depth.
 ## The system
 
 | File | What's in it |
-|---|---|
+| --- | --- |
 | [`core-mechanics.md`](core-mechanics.md) | <!-- PLACEHOLDER: how the central decision or transformation is made, end to end, plus which file is the source of truth for behavior. --> |
 | [`commands.md`](commands.md) | Every routine invocation, with the flags actually used, in pipeline order. |
 
 ## Tooling and operations
 
 | File | What's in it |
-|---|---|
+| --- | --- |
 | [`automation-scripts.md`](automation-scripts.md) | When to write a script instead of repeating a task, and the rules those scripts follow. |
 | [`scripts/`](scripts/) | The scripts themselves. Start with `verify_memory.py`. |
 
 ## Decisions and history
 
 | File | What's in it |
-|---|---|
+| --- | --- |
 | [`rejected-ideas.md`](rejected-ideas.md) | Tested and rejected, with what would be needed to reopen. Check here before proposing. |
 | [`changelog-archive/`](changelog-archive/) | Frozen `CHANGELOG-v*.md` from past releases. Grep here when a search of the live changelog turns up nothing. |
 
@@ -82,7 +82,7 @@ Not a checklist: each row is a trigger that may never fire here.
 When one does, create the file, answer the question in the third column, and add its rows to this index and to `keywords.md`.
 
 | Create | When | The question it must answer |
-|---|---|---|
+| --- | --- | --- |
 | `data-model.md` | The project owns persistent data an agent could misread. | What is one record, in what units, and what does a rebuild invalidate? |
 | `parameters.md` | Tunables outgrow the table in `core-mechanics.md`, or any live value differs from the repo default. | What is this set to right now, and where is that value read? |
 | `interpreting-evaluation.md` | Success is a number, and that number is optimistic in ways the number itself cannot show. | By how much should I discount this figure, and why? |

@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords: style, lint, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, imports, type hints, magic numbers, line length*
+*keywords:* style, lint, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, imports, type hints, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -118,8 +118,8 @@ enable=all
 
 <!-- DELETE THIS SECTION if the project has no containers. -->
 
-There are no shell scripts here yet, so there is no `.hadolint.yaml` either — see *No config for a language nobody writes* below.
-When the first script lands, create `.hadolint.yaml` at the repository root containing:
+There are no Dockerfiles here yet, so there is no `.hadolint.yaml` either — see *No config for a language nobody writes* below.
+When the first one lands, create `.hadolint.yaml` at the repository root containing:
 
 ```text
 ignored:
@@ -159,6 +159,8 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
 - **Pin actions to a major tag** (`@v4`), which gets security fixes without a bump.
   Pin exactly only where a minor release has broken this project before, and say which in a comment.
 - **One job per language**, each with its own `paths` scope, so a change to one does not wait on a toolchain it cannot affect.
+- **Linted with `actionlint`**, configured in [`../.github/actionlint.yaml`](../.github/actionlint.yaml).
+  It also runs `shellcheck` over every `run:` block, which is the other reason a `run:` longer than a command belongs in [`../.github/scripts/`](../.github/scripts/).
 
 When CI grows past linting — build matrices, release pipelines, scheduled jobs, anything with secrets — it has earned a `ci.md` of its own.
 The criteria are in [`README.md`](README.md).
@@ -169,14 +171,14 @@ Every language in the project gets a row.
 A language with no row is a language with no enforcement, which means the rules above are advisory for it.
 
 | Language | Tool | Config | Command |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Python | `ruff` | [`scripts/ruff.toml`](scripts/ruff.toml), plus one at the project's package root | `ruff check --config memory/scripts/ruff.toml memory/scripts/` |
 | Markdown | `markdownlint`, `verify_memory.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` |
 | Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the invocation, with the feature flags --> |
 | Go | `staticcheck` | — | <!-- PLACEHOLDER --> |
 | Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` |
 | Dockerfile | `hadolint` | `.hadolint.yaml` | <!-- PLACEHOLDER --> |
-| GitHub Actions | `actionlint` | — | <!-- PLACEHOLDER: worth adding once there is more than one workflow --> |
+| GitHub Actions | `actionlint` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml) | `actionlint` |
 
 <!-- DELETE the rows for languages this project does not use, and put every surviving command in `commands.md` as well, because that is where an agent looks for something to run. -->
 

@@ -55,7 +55,7 @@ Topic index — grep the phrase in the right column to land on the entries:
 -->
 
 | Looking for | Grep |
-|---|---|
+| --- | --- |
 | <!-- the question a reader arrives with --> | <!-- the literal identifier(s) to grep --> |
 
 Decisions to *not* do something are in [`memory/rejected-ideas.md`](memory/rejected-ideas.md).

@@ -20,7 +20,7 @@ If you add an item and cannot fill in all three, it is not ready to be an item y
 -->
 
 | Tier | Meaning |
-|---|---|
+| --- | --- |
 | ⚠️ NOT DEPLOYED | State, not work. What is in the repo but inert in production. |
 | §A NOW | Actionable this session or in the next few days. |
 | §B UPON \<EVENT\> | Held deliberately. `<EVENT>` is a major, infrequent effort; batching avoids doing it twice. |
@@ -54,7 +54,7 @@ The system has not been redeployed since these landed.
 Anything here is inert in production until a deploy happens — **do not read the code as describing the running system.**
 
 | Change | File | Production effect when deployed |
-|---|---|---|
+| --- | --- | --- |
 | <!-- change --> | <!-- file --> | <!-- what actually changes, with the magnitude --> |
 
 ---
