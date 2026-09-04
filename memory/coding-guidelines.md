@@ -156,9 +156,13 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
   The log view is a wall of similar names, and the emoji is what makes the failed one findable.
 - **A `run:` block holds one short command, with `shell: bash` stated.**
   Anything longer than about three lines goes in [`../.github/scripts/`](../.github/scripts/) — inline YAML shell cannot be linted, run locally, or tested.
+- **Two or three consecutive steps repeated across workflows become a composite action**, written at `.github/actions/<name>/action.yml` and used as `./.github/actions/<name>`.
+  Copies drift, and the one that drifts is the copy nobody is looking at.
 - **Pin actions to a major tag** (`@v4`), which gets security fixes without a bump.
   Pin exactly only where a minor release has broken this project before, and say which in a comment.
 - **One job per language**, each with its own `paths` scope, so a change to one does not wait on a toolchain it cannot affect.
+- **Cache whatever is reusable between runs** — toolchains, dependency trees, build outputs.
+  Key it on a hash of whatever determines the contents (`hashFiles('**/*.lock')`) so it invalidates itself; a fixed key is a stale cache nobody notices, which is worse than none.
 - **Linted with `actionlint`**, configured in [`../.github/actionlint.yaml`](../.github/actionlint.yaml).
   It also runs `shellcheck` over every `run:` block, which is the other reason a `run:` longer than a command belongs in [`../.github/scripts/`](../.github/scripts/).
 
