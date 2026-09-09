@@ -53,6 +53,9 @@ Workflow rules — what to edit, when to abstract, what to re-run — are in [`d
 - **`from module import name`, not `import module`**, so call sites read as the name and not the path.
   Standard-library imports follow the same rule, and go at the top with everything else.
 - **Constants at module level, in `UPPER_SNAKE_CASE`**, above the first function.
+- **`pathlib.Path` for all filesystem access, never `os.path` or a bare `open()` on a string path.**
+  A `Path` composes with `/` instead of nested `join()` calls, and its methods (`.exists()`, `.open()`, `.iterdir()`, `.read_text()`) read as an operation on the path rather than a free function that happens to take one as an argument.
+  Enforced by ruff's `PTH` rules wherever this project uses ruff; add an equivalent plugin (e.g. `flake8-use-pathlib`) if its own code uses a different linter.
 - **Linted with `ruff`**, unless the project's own code already has an established Python toolchain that predates this scaffold.
   [`scripts/ruff.toml`](scripts/ruff.toml) governs only `memory/scripts/` and is independent of whatever lints the project's own code — the two are allowed to differ, and using `ruff` for the automation scripts here does not require switching the project's own code onto it too.
   <!-- PLACEHOLDER: name the project's actual Python linter(s) and config, if not ruff -- e.g. `flake8`+`black`+`mypy --strict`, and where each config file lives. -->
@@ -234,7 +237,7 @@ A config and a CI job are enforcement, and enforcement with nothing to enforce i
 ruff check --config memory/scripts/ruff.toml memory/scripts/
 ```
 
-[`scripts/ruff.toml`](scripts/ruff.toml) selects rules that map to the guidelines above rather than a generic preset: `PLR2004` is "named constants", `PLC0415` is "imports at the top", `ANN` is "type hints", `I` is import ordering.
+[`scripts/ruff.toml`](scripts/ruff.toml) selects rules that map to the guidelines above rather than a generic preset: `PLR2004` is "named constants", `PLC0415` is "imports at the top", `PTH` is "pathlib over os.path", `ANN` is "type hints", `I` is import ordering.
 Each is commented with the guideline it enforces.
 
 The same commands run in CI, in [`../.github/workflows/lint.yaml`](../.github/workflows/lint.yaml).
