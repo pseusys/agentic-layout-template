@@ -1,0 +1,4 @@
+# Gitignore-style paths for markdown this project does not own: vendored
+# dependency trees, build caches, generated output. See .markdownlint.jsonc
+# for why. Empty is the correct starting state -- add a line the moment one
+# of these can exist, not before.

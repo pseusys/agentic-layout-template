@@ -97,6 +97,7 @@ python memory/scripts/verify_memory.py
 
 It checks links, both indexes, and the markdown rules below.
 Structural problems fail the run; style problems warn unless you pass `--strict`.
+`--fix` reflows any one-sentence-per-line violations in place before you check.
 
 **DO enforce it somewhere that isn't a habit.**
 A pre-commit hook (`python memory/scripts/verify_memory.py --quiet`) or one CI step keeps this true after the third week.
