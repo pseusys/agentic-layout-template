@@ -20,6 +20,15 @@ Read what this task makes relevant, before acting rather than after:
 Every feature goes through these steps, in order.
 Skipping one is a decision to be stated out loud, not a default.
 
+<!--
+  If the agent tooling used on this project already supplies an equivalent
+  workflow -- a skill set or plugin with its own brainstorm/plan/execute/finish
+  steps -- point at it here instead of restating the steps below: name it and
+  how it is invoked, then delete steps 1-9.
+  Keeping one routine in one place is the point; a routine described twice is
+  a routine that drifts the moment one copy is updated and the other is not.
+-->
+
 1. **Plan.**
    Do not invent an answer to a question that would change the design; put the question in the plan instead.
 2. **Present the plan and wait** for the user to confirm.
