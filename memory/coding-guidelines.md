@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, imports, type hints, magic numbers, line length
+*keywords:* style, lint, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, eslint, imports, type hints, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -53,8 +53,39 @@ Workflow rules — what to edit, when to abstract, what to re-run — are in [`d
 - **`from module import name`, not `import module`**, so call sites read as the name and not the path.
   Standard-library imports follow the same rule, and go at the top with everything else.
 - **Constants at module level, in `UPPER_SNAKE_CASE`**, above the first function.
-- **Linted with `ruff`.**
-  The config for the automation scripts in this repo is [`scripts/ruff.toml`](scripts/ruff.toml); project code carries its own copy at its package root.
+- **Linted with `ruff`**, unless the project's own code already has an established Python toolchain that predates this scaffold.
+  [`scripts/ruff.toml`](scripts/ruff.toml) governs only `memory/scripts/` and is independent of whatever lints the project's own code — the two are allowed to differ, and using `ruff` for the automation scripts here does not require switching the project's own code onto it too.
+  <!-- PLACEHOLDER: name the project's actual Python linter(s) and config, if not ruff -- e.g. `flake8`+`black`+`mypy --strict`, and where each config file lives. -->
+
+## Dart / Flutter
+
+<!-- DELETE THIS SECTION if the project has no Dart or Flutter. -->
+
+- **A package that imports Flutter is linted with `flutter_lints`; a pure-Dart package that does not is linted with `lints/recommended` instead**, so it is not forced to depend on Flutter just for its lint rules.
+  <!-- PLACEHOLDER: name each package and which of the two it uses. -->
+- **A pub workspace resolves dependencies once for every member package.**
+  Running `flutter pub get`/`dart pub get` from any one member is enough for the whole workspace.
+  <!-- DELETE this bullet if the project is a single package, not a pub workspace. -->
+- **Type-checked by the analyzer wherever Dart's sound null-safety allows it** — there is no separate type-hint step to opt into, unlike Python.
+- **Test code lives in `test/`, mirroring `lib/`.**
+- **Linted with `flutter analyze` (packages that import Flutter) or `dart analyze` (packages that do not)**, configured per package in its own `analysis_options.yaml`.
+
+## TypeScript
+
+<!-- DELETE THIS SECTION if the project has no TypeScript. -->
+
+- **Linted with `eslint`**, layering a framework-specific rule set (e.g. `angular-eslint`, `eslint-plugin-react`) on top of the TypeScript base rules where a framework is in use.
+  <!-- PLACEHOLDER: name the eslint config file and which rule sets it composes. -->
+- **Compiler strictness applies on top of linting**: `strict: true`, plus whichever stricter flags this project turns on.
+  <!-- PLACEHOLDER: name tsconfig.json and any flags turned on beyond `strict`, e.g. `noImplicitOverride`, `noPropertyAccessFromIndexSignature`. -->
+- Test code: <!-- PLACEHOLDER: the test runner this project uses -- Karma+Jasmine, Jest, Vitest -- and where its tests live relative to source. -->
+
+### If this project uses Angular
+
+<!-- DELETE THIS SUB-SECTION if the project has no Angular. -->
+
+- **Pin `angular-eslint` to the same major version as the project's own Angular.**
+  A framework CLI's `ng add`-style default installer targets its own latest major, which warns or refuses to run against an older workspace.
 
 ## Rust
 
@@ -177,6 +208,8 @@ A language with no row is a language with no enforcement, which means the rules 
 | Language | Tool | Config | Command |
 | --- | --- | --- | --- |
 | Python | `ruff` | [`scripts/ruff.toml`](scripts/ruff.toml), plus one at the project's package root | `ruff check --config memory/scripts/ruff.toml memory/scripts/` |
+| Dart/Flutter | `flutter_lints` or `lints/recommended` | `analysis_options.yaml`, per package | <!-- PLACEHOLDER: `flutter analyze` / `dart analyze`, from each package's directory --> |
+| TypeScript | `eslint` (plus a framework rule set, if any) | <!-- PLACEHOLDER --> | <!-- PLACEHOLDER --> |
 | Markdown | `markdownlint`, `verify_memory.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` |
 | Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the invocation, with the feature flags --> |
 | Go | `staticcheck` | — | <!-- PLACEHOLDER --> |
