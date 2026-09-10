@@ -83,6 +83,10 @@ One precise sentence beats three thorough ones.
 Give a rule its reason only where the reason changes what someone does, and cut restatements, second examples and closing aphorisms.
 When a doc grows, look for what to delete before what to add.
 
+**DON'T write the same thing in two documents.**
+Link to the one that owns it instead, and let the pointer carry the update when the target changes.
+Two copies drift, and nothing on either of them says which is stale.
+
 **DO keep the two indexes in sync with the files.**
 Adding a `memory/` doc is three edits in one commit: the file, a row in [`README.md`](README.md), and a row in [`keywords.md`](keywords.md).
 Deleting one is the same three in reverse.
@@ -98,6 +102,9 @@ python memory/scripts/verify_memory.py
 It checks links, both indexes, and the markdown rules below.
 Structural problems fail the run; style problems warn unless you pass `--strict`.
 
+**DON'T drop `--strict` to accommodate one legacy file.**
+Exempt that path instead — `--style-exempt '<glob>'`, repeatable — which leaves every other file checked.
+
 **DO enforce it somewhere that isn't a habit.**
 A pre-commit hook (`python memory/scripts/verify_memory.py --quiet`) or one CI step keeps this true after the third week.
 
@@ -112,7 +119,7 @@ The rules worth knowing without opening the config:
 - fenced code blocks with backticks, always with a language tag
 - dashes for bullets, two-space indent for nesting
 - one blank line between blocks, never two
-- no trailing whitespace, no tabs, newline at end of file
+- no trailing whitespace, no tabs outside a `makefile` fence, newline at end of file
 - no line-length limit, because sentences are the unit
 
 ---

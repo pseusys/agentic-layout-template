@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, imports, type hints, magic numbers, line length
+*keywords:* style, lint, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, make, imports, type hints, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -20,7 +20,15 @@ Workflow rules — what to edit, when to abstract, what to re-run — are in [`d
   EVERY LANGUAGE SECTION OWES THREE THINGS: the rules, the linter that enforces them, and the config file that holds the linter's settings.
   A rule with no linter behind it survives about a month.
   Where a rule genuinely cannot be linted, say so in the rule, so nobody assumes the tooling has it covered.
+
+  WHERE A LINTER IS CHOSEN BUT NOT YET WIRED UP, say so in the bullet and mark that language `not yet enforced` in the linter table.
 -->
+
+## When these rules and the code disagree
+
+**Every conflict between a rule here and the repository as it stands is regulated one of two ways: an exception is written into this file, or the code is fixed.**
+Until it is regulated, a `TODO.md` item names the conflict and which of the two is intended.
+An unregulated conflict teaches the next reader that this whole file is advisory.
 
 ## Everywhere
 
@@ -114,6 +122,30 @@ enable=all
 - **Linted with `shellcheck`.**
   A script that grows past what `shellcheck` can reason about should have been Python — see [`automation-scripts.md`](automation-scripts.md).
 
+## Makefiles
+
+<!-- DELETE THIS SECTION if the project has no command-line entry points. -->
+
+- **Each project and subproject exposes its CLI as a `Makefile`** — a shortener for the commands actually run, not a build system.
+  Prefer it to a directory of short shell scripts, and reach a subproject's targets from the root with `make -C <dir> <target>`.
+- **`help` is the default goal**, and lists every target a user is meant to invoke.
+- **Recipes are bash**, with `SHELL`, `.SHELLFLAGS`, `.ONESHELL:` and `.DEFAULT_GOAL := help` set at the top of the file.
+  Primitive scripting inside a recipe is fine; past that it belongs in a script the target calls — see [`automation-scripts.md`](automation-scripts.md).
+- **Constants at the top of the file**, above the first target.
+  The overridable ones are the arguments: `make bump-version VERSION=1.2.3`.
+- **Every target is multiline, and its first line is `@` followed by a short comment** saying what the target does.
+- **Every CLI-only target is `.PHONY`**, declared on the line after its recipe.
+- **Linted with `checkmake`.**
+
+```makefile
+VERSION := 0.0.1
+
+bump-version:
+	@ # Set the version everywhere it is written down
+	bash bump-version.sh -v $(VERSION)
+.PHONY: bump-version
+```
+
 ## Dockerfiles
 
 <!-- DELETE THIS SECTION if the project has no containers. -->
@@ -174,15 +206,18 @@ The criteria are in [`README.md`](README.md).
 Every language in the project gets a row.
 A language with no row is a language with no enforcement, which means the rules above are advisory for it.
 
-| Language | Tool | Config | Command |
-| --- | --- | --- | --- |
-| Python | `ruff` | [`scripts/ruff.toml`](scripts/ruff.toml), plus one at the project's package root | `ruff check --config memory/scripts/ruff.toml memory/scripts/` |
-| Markdown | `markdownlint`, `verify_memory.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` |
-| Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the invocation, with the feature flags --> |
-| Go | `staticcheck` | — | <!-- PLACEHOLDER --> |
-| Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` |
-| Dockerfile | `hadolint` | `.hadolint.yaml` | <!-- PLACEHOLDER --> |
-| GitHub Actions | `actionlint` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml) | `actionlint` |
+A row is `enforced` only when the config exists *and* CI runs it; anything else is `not yet enforced`, naming the `TODO.md` item that will change that.
+
+| Language | Tool | Config | Command | Status |
+| --- | --- | --- | --- | --- |
+| Python | `ruff` | [`scripts/ruff.toml`](scripts/ruff.toml), plus one at the project's package root | `ruff check --config memory/scripts/ruff.toml memory/scripts/` | enforced (CI) |
+| Markdown | `markdownlint`, `verify_memory.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` | enforced (CI) |
+| Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the invocation, with the feature flags --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| Go | `staticcheck` | — | <!-- PLACEHOLDER --> | <!-- PLACEHOLDER --> |
+| Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` | not yet enforced — no scripts here yet |
+| Makefile | `checkmake` | `checkmake.ini`, auto-discovered | `checkmake Makefile` | not yet enforced — no Makefile here yet |
+| Dockerfile | `hadolint` | `.hadolint.yaml` | <!-- PLACEHOLDER --> | not yet enforced — no Dockerfile here yet |
+| GitHub Actions | `actionlint` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml) | `actionlint` | enforced (CI) |
 
 <!-- DELETE the rows for languages this project does not use, and put every surviving command in `commands.md` as well, because that is where an agent looks for something to run. -->
 
@@ -192,6 +227,9 @@ A language with no row is a language with no enforcement, which means the rules 
 
 Rules for a language may be written here **before** the language arrives, because a guideline is read as advice.
 A config and a CI job are enforcement, and enforcement with nothing to enforce is theatre.
+
+**The exception is a repository that predates this layout**, where a language arrived long before the rule and so starts out with rules and no tooling.
+Do not backfill a config speculatively: mark the language `not yet enforced` above and open its `TODO.md` item, as with any other conflict between these rules and the code.
 
 ## Enforcing this — the worked example
 

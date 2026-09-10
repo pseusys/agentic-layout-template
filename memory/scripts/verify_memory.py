@@ -12,6 +12,8 @@ Checks, in order:
 Structural problems (1-4) are errors and fail the run.
 Style problems (5) are warnings unless --strict is passed.
 
+--style-exempt drops a path from check 5 alone; checks 1-4 still run everywhere.
+
 Standard library only, by the rule in memory/automation-scripts.md, and written
 to the Python rules in memory/coding-guidelines.md, which is what
 `ruff check --config memory/scripts/ruff.toml memory/scripts/` enforces.
@@ -21,11 +23,13 @@ Run it from the repository root:
     python memory/scripts/verify_memory.py
     python memory/scripts/verify_memory.py --strict   # style problems fail too
     python memory/scripts/verify_memory.py --quiet    # errors only, no summary
+    python memory/scripts/verify_memory.py --strict --style-exempt 'docs/*'
 """
 
 from __future__ import annotations
 
 from argparse import ArgumentParser
+from fnmatch import fnmatch
 from os import sep, walk
 from os.path import abspath, dirname, exists, isdir, join, normpath, relpath
 from re import IGNORECASE, MULTILINE, Match
@@ -49,7 +53,11 @@ KEYWORD_INDEX = f"{MEMORY_DIR}{POSIX_SEP}{KEYWORDS_FILENAME}"
 # Directories that hold markdown which is not part of the knowledge base proper.
 # Archived changelogs are indexed as a group rather than file by file.
 UNINDEXED_DIRS = {"changelog-archive", "scripts", "experiments"}
-SKIP_TREE = {".git", ".venv", "venv", "node_modules", "__pycache__", ".mypy_cache"}
+SKIP_TREE = {".git", "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+# Virtualenvs are named freely -- venv, .venv, .venv312, venv-3.12 -- so they are
+# matched by prefix rather than listed. Walking into one turns every installed
+# package's bundled README into a knowledge-base document to check.
+VENV_PREFIXES = ("venv", ".venv")
 
 # A knowledge-base document sits directly inside memory/, so its path splits
 # into exactly two segments; anything deeper lives in a subdirectory.
@@ -104,11 +112,16 @@ class Report:
         self.passed.append(message)
 
 
+def skipped(name: str) -> bool:
+    """Whether a directory sits outside the knowledge base and must not be walked."""
+    return name in SKIP_TREE or name.startswith(VENV_PREFIXES)
+
+
 def markdown_files(root: str) -> list[str]:
     """Every markdown file in the tree, as paths relative to root, with / separators."""
     found: list[str] = []
     for dirpath, dirnames, filenames in walk(root):
-        dirnames[:] = [name for name in dirnames if name not in SKIP_TREE]
+        dirnames[:] = [name for name in dirnames if not skipped(name)]
         found.extend(relpath(join(dirpath, name), root).replace(sep, POSIX_SEP) for name in filenames if name.endswith(MARKDOWN_SUFFIX))
     return sorted(found)
 
@@ -202,9 +215,15 @@ def sentence_breaks(line: str) -> list[int]:
     return [match.start() + 1 for match in SENTENCE_BREAK.finditer(body) if not ABBREV.search(body[: match.start() + 1].rstrip())]
 
 
-def check_style(root: str, report: Report) -> None:
-    """The markdown conventions that a config-driven linter cannot express."""
+def check_style(root: str, report: Report, exempt: list[str]) -> None:
+    """The markdown conventions that a config-driven linter cannot express, `exempt` paths aside."""
+    checked = 0
+    exempted = 0
     for rel in markdown_files(root):
+        if any(fnmatch(rel, pattern) for pattern in exempt):
+            exempted += 1
+            continue
+        checked += 1
         text = read(root, rel)
         lines = text.splitlines()
         if text and not text.endswith(NEWLINE):
@@ -241,7 +260,7 @@ def check_style(root: str, report: Report) -> None:
             if breaks:
                 report.warn(where, f"two sentences on one line (column {breaks[0]})")
 
-    report.ok("markdown style checked")
+    report.ok(f"markdown style checked ({checked} files, {exempted} exempt)")
 
 
 def main() -> int:
@@ -249,6 +268,7 @@ def main() -> int:
     parser = ArgumentParser(description="Verify the knowledge base and the markdown house rules.")
     parser.add_argument("--root", default=".", help="repository root (default: .)")
     parser.add_argument("--strict", action="store_true", help="style problems fail the run")
+    parser.add_argument("--style-exempt", action="append", default=[], metavar="GLOB", help="path glob exempt from the style check only; repeatable")
     parser.add_argument("--quiet", action="store_true", help="print problems only")
     args = parser.parse_args()
 
@@ -262,7 +282,7 @@ def main() -> int:
     check_index(root, MEMORY_INDEX, report)
     check_index(root, KEYWORD_INDEX, report)
     check_keywords_header(root, report)
-    check_style(root, report)
+    check_style(root, report, args.style_exempt)
 
     for problem in report.errors:
         print(f"error  {problem}")
