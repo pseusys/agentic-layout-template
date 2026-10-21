@@ -83,6 +83,19 @@ One precise sentence beats three thorough ones.
 Give a rule its reason only where the reason changes what someone does, and cut restatements, second examples and closing aphorisms.
 When a doc grows, look for what to delete before what to add.
 
+**DO write in ASD-STE100 Simplified Technical English (STE).**
+This applies to the docs, the code comments, the commit messages and the replies to the user.
+
+- Use one word for one meaning, and use the simple word: "use", not "utilize"; "make sure", not "ensure".
+- Write 20 words or fewer in an instruction, and 25 words or fewer in a description.
+- Write one topic in a sentence, and one instruction in a sentence.
+- Use the active voice, and use the imperative for an instruction.
+- Do not use idioms, metaphors, slang or contractions.
+- Write "for example", not "e.g.", and "that is", not "i.e.".
+- Keep technical names as they are: commands, file names, rule names and options.
+
+No linter checks STE, so the person who reviews a change checks it.
+
 **DON'T write the same thing in two documents.**
 Link to the one that owns it instead, and let the pointer carry the update when the target changes.
 Two copies drift, and nothing on either of them says which is stale.

@@ -37,6 +37,7 @@ An unregulated conflict teaches the next reader that this whole file is advisory
 - **Comments describe the code, never how it came to be.**
   No notes about the generation process, no "updated to handle X", no changelog in a docstring.
   History goes in [`../CHANGELOG.md`](../CHANGELOG.md), reasoning in `memory/`.
+- **Comments and docstrings are in STE**, as all other text — see [`dos-and-donts.md`](dos-and-donts.md).
 - **One documentation comment per file, per type, per function.**
   Not per line, and it points at `memory/` for the why.
 - **No backward-compatibility or migration code**, unless it is explicitly asked for.

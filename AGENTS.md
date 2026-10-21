@@ -155,6 +155,10 @@ Rules 1-5 are hard; rule 6 is a preference — follow it by default, break it wh
 Say the thing.
 Cut the preamble, the recap of what you were asked, and the narration of what you are about to do.
 
+**1b. Write in ASD-STE100 Simplified Technical English (STE).**
+Use short sentences, the active voice, and simple words with one meaning each.
+The full rule also covers the docs, the comments and the commit messages, and it is in [`memory/dos-and-donts.md`](memory/dos-and-donts.md).
+
 **2. Use this shape, one paragraph per section, in this order.**
 `Running` is one line, not a paragraph.
 Anything less important goes *below* it, clearly marked as detail.
