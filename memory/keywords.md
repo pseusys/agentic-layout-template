@@ -48,7 +48,7 @@ If two rows match, read both; if none do, read nothing extra and proceed.
 | how do I run, command, invocation, flags, rebuild, entrypoint, script to run | [`commands.md`](commands.md) |
 | how does it work, why does it do that, the logic, the flow, config semantics, source of truth | [`core-mechanics.md`](core-mechanics.md) |
 | workflow, commit, refactor, is this ok to change, review, evidence | [`dos-and-donts.md`](dos-and-donts.md) |
-| style, lint, formatting, formatter, type hints, docstring, imports, naming, line length, ruff, clippy, flutter_lints, prettier, c, c++, meson, clang-format, clang-tidy, yamllint, jsonlint, yaml, json, makefile | [`coding-guidelines.md`](coding-guidelines.md) |
+| style, lint, formatting, formatter, type hints, docstring, imports, naming, line length, ruff, clippy, flutter_lints, prettier, c, c++, meson, clang-format, clang-tidy, kotlin, detekt, c#, csharpier, notebook, yamllint, jsonlint, yaml, json, makefile | [`coding-guidelines.md`](coding-guidelines.md) |
 | again, every time, repetitive, by hand, automate, script this | [`automation-scripts.md`](automation-scripts.md) |
 | ci, workflow, github actions, pipeline, build failed, red build | [`coding-guidelines.md`](coding-guidelines.md) |
 | when did this change, who changed, regression, it used to, history | [`../CHANGELOG.md`](../CHANGELOG.md) and [`changelog-archive/`](changelog-archive/) |

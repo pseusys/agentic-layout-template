@@ -29,8 +29,9 @@
   // See "Documentation" in memory/dos-and-donts.md for why.
   "MD013": false,
 
-  // Makefile recipes are tab-indented; Make rejects spaces there.
-  "MD010": { "ignore_code_languages": ["makefile"] },
+  // Makefile recipes are tab-indented; Make rejects spaces there. CSharpier
+  // formats MSBuild XML files with tabs, so the examples show them with tabs.
+  "MD010": { "ignore_code_languages": ["makefile", "xml"] },
 
   // Placeholders are written as <angle-bracket-slots>, which a linter cannot
   // tell apart from inline HTML.

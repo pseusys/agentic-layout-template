@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -74,6 +74,12 @@ An unregulated conflict teaches the next reader that this whole file is advisory
   A longer docstring documents what the function returns, yields and raises.
 - **No limit on the size or complexity of a function.**
   The ruff rules for these limits (`C90` and the `too-many-*` rules) are off.
+- **Notebooks are committed without their outputs.**
+  `nbstripout` removes them on `git add`, through a git filter, and the working copy keeps them.
+  Install it as a persistent tool (`pipx install nbstripout`), then run `nbstripout --install --attributes .gitattributes` once in each clone.
+  The command adds `*.ipynb filter=nbstripout` and `*.ipynb diff=ipynb` to `.gitattributes`, and writes the path of its Python into `.git/config`; that file is not committed, and a path from `pipx run` points into a temporary cache.
+  A clone that did not run the command commits the outputs, so CI checks the checked-out notebooks: `git ls-files -z '*.ipynb' | xargs -0 --no-run-if-empty nbstripout --verify`.
+  The same check fails in a local working copy by design, because the working copy keeps the outputs.
 - **Linted and formatted with `ruff`**, unless the project's own code already has an established Python toolchain that predates this scaffold.
   [`scripts/ruff.toml`](scripts/ruff.toml) governs only `memory/scripts/` and is independent of whatever lints the project's own code — the two are allowed to differ, and using `ruff` for the automation scripts here does not require switching the project's own code onto it too.
   When the project's own code also uses `ruff`, keep one config for both — see *Where a linter config lives* below.
@@ -233,6 +239,7 @@ Checks: >
   misc-*,
   -misc-include-cleaner,
   modernize-*,
+  -modernize-use-auto,
   -modernize-use-trailing-return-type,
   performance-*,
   portability-*,
@@ -270,6 +277,10 @@ A project with both languages uses the C++ config with the two C additions: `-cl
   `clang-format` sorts them in this order.
 - **Internal linkage for everything that is not declared in a header**: `static` in C, an anonymous namespace in C++.
 - **Mark an unused parameter with `[[maybe_unused]]`**, not with `(void)name;` or `__attribute__((unused))`.
+- **Mark a function with the attribute that GCC suggests**: `[[gnu::pure]]`, `[[gnu::const]]`, `[[gnu::malloc]]`, `[[gnu::cold]]`, `[[gnu::format(...)]]` or `[[noreturn]]`.
+  `-Wsuggest-attribute=*` is part of `warning_level=everything`, and it reports only when the optimizer runs, so it appears in `debugoptimized` builds.
+- **Explicit types in C++, not `auto`.**
+  `modernize-use-auto` is off in the C++ config, because it asks for `auto`; no `clang-tidy` check forbids `auto`, so no linter enforces this rule.
 - **Initialize each C++ member where it is declared** (`std::vector<int> items{};`).
   This also satisfies `-Weffc++`.
 - **A C header that C++ can include puts its declarations in an `extern "C"` block**, inside `#ifdef __cplusplus`.
@@ -286,8 +297,137 @@ A project with both languages uses the C++ config with the two C additions: `-cl
   `ExtraArgs` does not work for this: for a header, `clang-tidy` reads the flag as a file name.
 - **`misc-include-cleaner` is off**, because it requires a direct include for each name, and umbrella headers such as `<glib.h>` make that impossible.
   `readability-function-cognitive-complexity` is off for the same reason as the Python complexity limits, `readability-identifier-length` because a short name is clear in a short scope, and `modernize-use-trailing-return-type` because it requires `auto f() -> int` for every function.
+  `modernize-use-auto` is off for the rule about explicit types above.
   `readability-magic-numbers` stays on, because it enforces "named constants".
 - **Tests run with `meson test -C build`.**
+
+## Kotlin
+
+<!-- DELETE THIS SECTION if the project has no Kotlin. -->
+
+There are no Kotlin files here yet, so there is no ktlint or detekt config either — see *No config for a language nobody writes* below.
+When the first one is added, add this to the `.editorconfig` at the root of that project, which ktlint reads:
+
+```ini
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+max_line_length = 1000
+ij_kotlin_allow_trailing_comma = false
+ij_kotlin_allow_trailing_comma_on_call_site = false
+```
+
+and create `detekt.yml` next to it, with only the changes to the detekt defaults:
+
+```yaml
+complexity:
+  active: false
+style:
+  MaxLineLength:
+    maxLineLength: 1000
+  ReturnCount:
+    active: false
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+comments:
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+```
+
+- **Built with Gradle, with build scripts in the Kotlin DSL (`.kts`).**
+  Dependency versions go in the version catalog `gradle/libs.versions.toml`, not in `buildSrc` objects.
+- **Compiler warnings are errors** (`allWarningsAsErrors`), and a library module turns on `explicitApi()`, so that each public declaration states its visibility and its type.
+- **Shared code goes in `commonMain`.**
+  A platform source set holds only the `actual` implementations of `expect` declarations, and the code that only that platform can run.
+- **Use the smallest visibility that works**: `private` or `internal`, unless another module needs the declaration.
+- **KDoc on every public class and function**, which the two `Undocumented*` rules above enforce.
+- **Do not use `!!`.**
+  Use `?:`, `requireNotNull` or `checkNotNull`, which say what failed.
+  `UnsafeCallOnNullableType` needs type resolution, so only the Gradle task `detektMain` runs it, not the plain `detekt` command.
+- **Constants are `UPPER_SNAKE`, and imports are not wildcards**; ktlint enforces both.
+- **No trailing commas.**
+  ktlint removes them, but it joins only function signatures: a call written on many lines stays on many lines.
+- **Formatted and linted with `ktlint`, analysed with `detekt`.**
+  `ktlint --format` fixes most findings, and `detekt --config detekt.yml --build-upon-default-config` runs the analysis.
+  The `complexity` rule set and `ReturnCount` are off for the same reason as the Python complexity limits; `MagicNumber` and `ForbiddenComment` stay on, because they enforce "named constants" and "no `TODO` comments".
+
+## C# and .NET
+
+<!-- DELETE THIS SECTION if the project has no C#. -->
+
+There are no C# files here yet, so there is no CSharpier or analyzer config either — see *No config for a language nobody writes* below.
+When the first one is added, create these files at the root of the solution.
+`.config/dotnet-tools.json` pins CSharpier (`dotnet new tool-manifest`, then `dotnet tool install csharpier`), and `.csharpierrc.json` configures it:
+
+```json
+{
+  "printWidth": 1000,
+  "useTabs": true,
+  "indentSize": 4,
+  "endOfLine": "lf"
+}
+```
+
+`Directory.Build.props` applies to every project in the solution:
+
+```xml
+<Project>
+	<PropertyGroup>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AnalysisMode>All</AnalysisMode>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+</Project>
+```
+
+and `.editorconfig` sets the analyzer and style rules:
+
+```ini
+[*.cs]
+dotnet_analyzer_diagnostic.category-Style.severity = warning
+dotnet_diagnostic.IDE0055.severity = none
+dotnet_diagnostic.IDE0022.severity = none
+dotnet_diagnostic.CA1303.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+dotnet_diagnostic.CA2007.severity = none
+
+csharp_style_var_for_built_in_types = false:warning
+csharp_style_var_when_type_is_apparent = false:warning
+csharp_style_var_elsewhere = false:warning
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_prefer_braces = true:warning
+
+dotnet_naming_rule.constants_are_upper_snake.symbols = constants
+dotnet_naming_rule.constants_are_upper_snake.style = upper_snake
+dotnet_naming_rule.constants_are_upper_snake.severity = warning
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_style.upper_snake.capitalization = all_upper
+dotnet_naming_style.upper_snake.word_separator = _
+```
+
+- **Formatted with CSharpier, pinned in the local tool manifest**: `dotnet tool restore`, then `dotnet csharpier check .`.
+  CSharpier 1.x reads `indentSize`, and it ignores `tabSize` and `tabWidth` without a warning.
+  It joins a construct that fits on one line and removes its trailing comma, as Prettier does.
+  It also formats the MSBuild XML files (`.csproj`, `Directory.Build.props`), with the same tabs.
+- **Analysed by the .NET analyzers during the build**, with all rules on, code style checked in the build, and warnings as errors.
+  `IDE0055` (formatting) is off, because CSharpier formats.
+  `CA1848` and `CA1873` (logging performance), `CA2007` (`ConfigureAwait`, for libraries) and `CA1303` (localization) are off, because they are for other kinds of projects.
+  `CA1707` is off, because it forbids `UPPER_SNAKE`; `IDE0022` is off, so that a method can have a block body or an expression body.
+- **Nullable reference types are on.**
+- **Constants are `UPPER_SNAKE`**, by the naming rule in `.editorconfig` (`IDE1006`).
+- **Explicit types, not `var`** (`IDE0008`).
+- **File-scoped namespaces** (`namespace Project;`), and the namespace matches the folder (`IDE0130`).
+- **Braces on every `if`** (`IDE0011`), as `InsertBraces` does in C and C++.
+- **Throw a specific exception type, not `Exception`** (`CA2201`).
+- **Native calls use `[LibraryImport]` with `[DefaultDllImportSearchPaths]`** (`CA5392`), so that a DLL is not loaded from an unsafe folder.
+- **A project for `net*-windows` builds on Linux with `-p:EnableWindowsTargeting=true`**, for example in CI.
 
 ## Go
 
@@ -420,6 +560,8 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 | TypeScript/JavaScript | `prettier` | `.prettierrc`, `.prettierignore`, created with the first file | `npx prettier --check .` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Markdown | `markdownlint`, `verify_memory.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` | enforced (CI) |
 | Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the invocation, with the feature flags --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| Kotlin | `ktlint`, `detekt` | `.editorconfig`, `detekt.yml`, created with the first file | `ktlint` and `detekt --config detekt.yml --build-upon-default-config` (or the Gradle task `detektMain`) | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| C# | CSharpier, .NET analyzers | `.csharpierrc.json`, `Directory.Build.props`, `.editorconfig`, created with the first file | `dotnet csharpier check .` and `dotnet build` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C/C++ | `clang-format`, `clang-tidy` | `.clang-format`, `.clang-tidy`, created with the first file | `ninja -C build clang-format-check` and `ninja -C build clang-tidy` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Go | `staticcheck` | — | <!-- PLACEHOLDER --> | <!-- PLACEHOLDER --> |
 | Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` | not yet enforced — no scripts here yet |
@@ -437,7 +579,8 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 When several projects use the same language, keep one config for all of them: in their common parent directory, or in one of the projects.
 The other projects reference it, so that a change is made in one place.
 
-- `ruff`, Prettier, `rustfmt`, `clang-format`, `clang-tidy`, `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory by themselves.
+- `ruff`, Prettier, `rustfmt`, `clang-format`, `clang-tidy`, `ktlint`, CSharpier, MSBuild (`Directory.Build.props`), `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory by themselves.
+- `detekt` and `jsonlint` do not: give `detekt` its config with `--config`, and run `jsonlint` from the directory that holds its config.
 - A config in another project needs an explicit reference: `extend = "<path>"` in a `ruff.toml`, `extends` in a `tsconfig.json`, and `include:` in an `analysis_options.yaml`.
 
 ### No config for a language nobody writes
