@@ -249,34 +249,14 @@ ignored:
 YAML and JSON here are configuration: the CI workflows and the linter configs.
 Prettier does not format them — see *TypeScript and JavaScript* above.
 
-No JSON linter runs in CI yet, and `.markdownlint.jsonc` is the only JSON file here.
-To add one, create `.jsonlintrc.yaml` at the repository root containing:
-
-```yaml
-# jsonlint configuration: syntax, comments and duplicate keys only.
-mode: cjson            # accept comments, as in .markdownlint.jsonc
-duplicate-keys: false  # false means: a duplicate key is an error
-continue: true         # check every file, not only up to the first error
-quiet: true            # do not print the parsed JSON
-log-files: true        # print the name of each checked file
-# `**` does not enter a hidden directory, and does not match a hidden file.
-# Add a pattern for each hidden directory that holds JSON, such as .vscode/.
-patterns:
-  - "**/*.json"
-  - "**/*.jsonc"
-  - "**/.*.json"
-  - "**/.*.jsonc"
-  - "!**/node_modules"
-  - "!**/venv*/**"
-```
-
 - **Indent with spaces.**
   YAML requires spaces, and JSON uses the same style.
   `yamllint` enforces this for YAML; no linter enforces it for JSON.
 - **YAML is linted with `yamllint`**, configured in [`../.yamllint.yaml`](../.yamllint.yaml).
   It checks syntax and layout, and `actionlint` checks what a workflow means, so the two run together on the workflows.
   The config changes the three default rules that clash with workflows: `document-start` is off, `truthy` does not check keys (the trigger key `on:`), and `line-length` allows 1000.
-- **JSON is linted with `jsonlint`** from the npm package `@prantlf/jsonlint`: syntax, comments and duplicate keys.
+- **JSON is linted with `jsonlint`** from the npm package `@prantlf/jsonlint`, configured in [`../.jsonlintrc.yaml`](../.jsonlintrc.yaml): syntax, comments and duplicate keys.
+  It does not look for its config in a parent directory, so run it from the repository root.
   Its format check (`--check`) puts each object member on its own line, which is against "join when it fits", so the config does not turn it on.
 
 ## GitHub Actions
@@ -332,7 +312,7 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 | Makefile | `checkmake` | `checkmake.ini`, auto-discovered | `checkmake Makefile` | not yet enforced — no Makefile here yet |
 | Dockerfile | `hadolint` | `.hadolint.yaml` | <!-- PLACEHOLDER --> | not yet enforced — no Dockerfile here yet |
 | YAML | `yamllint` | [`../.yamllint.yaml`](../.yamllint.yaml) | `yamllint --strict .` | enforced (CI) |
-| JSON | `jsonlint` (`@prantlf/jsonlint`) | `.jsonlintrc.yaml`, created with its CI step | `npx @prantlf/jsonlint` | not yet enforced — no CI step yet |
+| JSON | `jsonlint` (`@prantlf/jsonlint`) | [`../.jsonlintrc.yaml`](../.jsonlintrc.yaml) | `npx @prantlf/jsonlint@16` | enforced (CI) |
 | GitHub Actions | `actionlint` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml) | `actionlint` | enforced (CI) |
 
 <!-- DELETE the rows for languages this project does not use, and put every surviving command in `commands.md` as well, because that is where an agent looks for something to run. -->

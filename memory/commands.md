@@ -66,6 +66,7 @@ ruff check --config memory/scripts/ruff.toml memory/scripts/            # the au
 ruff format --check --config memory/scripts/ruff.toml memory/scripts/   # their formatting; drop --check to apply it
 actionlint                                                              # workflows, plus shellcheck on run: blocks
 yamllint --strict .                                                     # every YAML file: syntax and layout
+npx @prantlf/jsonlint@16                                                # every JSON file: syntax, comments, duplicate keys
 npx markdownlint-cli2 "**/*.md"                                         # markdown, if Node is available
 <project-linters>                                                       # one line per language in use
 ```

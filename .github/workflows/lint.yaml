@@ -17,8 +17,11 @@ on:
       - '.github/actionlint.yaml'
       - '.github/scripts/**'
       - '.yamllint.yaml'
+      - '.jsonlintrc.yaml'
       - '**.yaml'
       - '**.yml'
+      - '**.json'
+      - '**.jsonc'
 
 # PLACEHOLDER: replace `main` below with this repository's default branch.
 # Runs on the default branch are left alone; a push to any other branch
@@ -47,6 +50,12 @@ jobs:
       - name: Lint YAML 🧾
         shell: bash
         run: pipx run yamllint --strict .
+
+      # Syntax, comments and duplicate keys of every JSON file; the file list
+      # is in .jsonlintrc.yaml.
+      - name: Lint JSON 🔣
+        shell: bash
+        run: npx --yes @prantlf/jsonlint@16
 
       - name: Lint markdown 📝
         uses: DavidAnson/markdownlint-cli2-action@v19
