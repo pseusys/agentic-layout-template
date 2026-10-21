@@ -84,6 +84,12 @@ jobs:
         shell: bash
         run: python memory/scripts/verify_memory.py --strict
 
+      # STE problems are warnings: they show as annotations on the changed lines,
+      # and the step does not fail.
+      - name: Check the STE rules 🔤
+        shell: bash
+        run: python memory/scripts/check_ste.py --github
+
 # PLACEHOLDER: add a job for each language of this project, from the linter
 # table in memory/coding-guidelines.md. Give each job its own `paths` scope, so
 # that a Python change does not wait for a Rust tool set that it cannot affect.

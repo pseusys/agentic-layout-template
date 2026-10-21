@@ -98,7 +98,9 @@ This applies to the docs, the code comments, the commit messages and the replies
 - Write "for example", not "e.g.", and "that is", not "i.e.".
 - Keep technical names as they are: commands, file names, rule names and options.
 
-No linter checks STE, so the person who reviews a change checks it.
+[`scripts/check_ste.py`](scripts/check_ste.py) checks three parts of this rule: sentence length, contractions and replaced words.
+The person who reviews a change checks the rest.
+In a comment, indent an example line by two more spaces, so that the script does not read it as prose.
 
 **DO NOT write the same fact in two documents.**
 Link to the document that owns the fact, so that the link stays correct when that document changes.

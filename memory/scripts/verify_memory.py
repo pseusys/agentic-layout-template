@@ -168,7 +168,7 @@ def check_links(root: Path, report: Report) -> None:
 def linked_docs(root: Path, index_rel: str) -> set[str]:
     """Return the documents that an index file links to, as repository-relative paths."""
     # This uses normpath, not a Path method, because the ".." parts must collapse
-    # without access to the file system, and pathlib has no method for that. The
+    # without access to the file system. The pathlib module has no method for that. The
     # output of normpath uses the native separator, so the code below replaces sep
     # with POSIX_SEP, to agree with the POSIX strings of markdown_files().
     base = Path(index_rel).parent

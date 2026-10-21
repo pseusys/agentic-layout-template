@@ -1,13 +1,13 @@
 # actionlint configuration.
 # Docs: https://github.com/rhysd/actionlint/blob/main/docs/config.md
 #
-# The file is optional, and actionlint works without it, so each setting below
+# The file is optional, and actionlint works without it. So each setting below
 # has a real effect — see "No config for a language nobody writes" in
 # memory/coding-guidelines.md.
 
 # The configuration variables that this repository can use as `vars.*`.
 # An empty list is not the same as no key. Without the key, there is no check.
-# With an empty list, each `vars.X` is an error until you declare it here, so a
+# With an empty list, each `vars.X` is an error until you declare it here. So a
 # typing error cannot become an empty string without a message.
 config-variables: []
 

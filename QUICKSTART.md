@@ -232,9 +232,10 @@ Run the script first, because it checks most of this list automatically:
 python memory/scripts/verify_memory.py --strict
 ruff check --config memory/scripts/ruff.toml memory/scripts/
 ruff format --check --config memory/scripts/ruff.toml memory/scripts/
+python memory/scripts/check_ste.py
 ```
 
-The lint workflow runs these three commands too, so a pass here is also a pass of these checks in CI.
+The lint workflow runs these four commands too, so a pass here is also a pass of these checks in CI.
 
 Then check by hand what the script cannot check:
 

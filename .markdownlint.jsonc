@@ -4,22 +4,23 @@
 //
 //     npx markdownlint-cli2 "**/*.md"
 //
-// When the dependency tree of this project can contain a Markdown file that
-// the project does not own (node_modules/, a Python venv, a build cache), list
-// that path in `.markdownlintignore` at the root of the repository. If not,
-// the command above also lints vendored files, and "every rule on" below gives
-// thousands of warnings that nobody can fix. Until then, an empty
-// `.markdownlintignore` is correct, and it is not a gap.
+// The dependency tree of this project can contain Markdown files that it does
+// not own: node_modules/, a Python venv or a build cache. List each such path in
+// `.markdownlintignore` at the root of the repository. If not, the command above
+// also lints vendored files, and "every rule on" below gives thousands of
+// warnings that nobody can fix. Until then, an empty `.markdownlintignore` is
+// correct, and it is not a gap.
 //
 // `memory/scripts/verify_memory.py` enforces the important rules with no
-// dependencies at all, and also the checks that a config cannot express: link
-// resolution, the agreement of the indexes with the files, and one sentence per
-// line. Use the script as the gate; this file is for the marks in the editor.
+// dependencies at all. It also does the checks that a config cannot express:
+// link resolution, the agreement of the indexes with the files, and one
+// sentence per line. Use the script as the gate; this file is for the marks in
+// the editor.
 {
   // Every rule is on, also the rules that later markdownlint releases add. That
   // is intentional: a new rule shows as work, and it does not stay hidden. It
-  // also means that an upgrade can make a build fail that passed the day before,
-  // so set the important styles (below), and do not depend on "consistent".
+  // also means that an upgrade can make a build fail that passed the day before.
+  // So set the important styles (below), and do not depend on "consistent".
   "default": true,
 
   // Tables: one space on each side of a pipe, and delimiter rows as `| --- |`.

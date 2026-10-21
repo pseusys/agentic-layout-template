@@ -69,6 +69,7 @@ actionlint                                                              # workfl
 yamllint --strict .                                                     # every YAML file: syntax and layout
 npx @prantlf/jsonlint@16                                                # every JSON file: syntax, comments, duplicate keys
 npx markdownlint-cli2 "**/*.md"                                         # markdown, if Node is available
+python memory/scripts/check_ste.py                                      # STE: long sentences, contractions, replaced words
 <project-linters>                                                       # one line for each language in use
 ```
 

@@ -183,12 +183,12 @@ ignore = [
 # Exceptions for single files. Give each one a comment with its reason. After
 # six months, an ignore with no reason looks the same as a mistake.
 [lint.per-file-ignores]
-# "tests/**" = ["assert", "magic-value-comparison"]   # S101, PLR2004: pytest uses `assert`, and tests compare with literal values
-# "path/to/entrypoint.py" = ["missing-type-function-argument"]   # ANN001: script entry point, argv has no type
-# "path/to/generators/*.py" = ["magic-value-comparison"]   # PLR2004: the numeric constants are the content of these files
+#   "tests/**" = ["assert", "magic-value-comparison"]   # S101, PLR2004: pytest uses `assert`, and tests compare with literal values
+#   "path/to/entrypoint.py" = ["missing-type-function-argument"]   # ANN001: script entry point, argv has no type
+#   "path/to/generators/*.py" = ["magic-value-comparison"]   # PLR2004: the numeric constants are the content of these files
 
 # Google-style docstrings. This convention also settles the two pairs of rules
-# that conflict (D203/D211 and D212/D213), and it turns off the section rules
+# that conflict: D203/D211 and D212/D213. It also turns off the section rules
 # that apply only to the numpy style.
 [lint.pydocstyle]
 convention = "google"
@@ -205,8 +205,8 @@ split-on-trailing-comma = false
 # The import aliases that this project uses as standard. Ruff has good defaults
 # (numpy as np, pandas as pd); add only the aliases of this project.
 [lint.flake8-import-conventions.aliases]
-# numpy = "np"
-# "matplotlib.pyplot" = "plt"
+#   numpy = "np"
+#   "matplotlib.pyplot" = "plt"
 
 [format]
 # A trailing comma does not keep a construct on many lines: when it fits in

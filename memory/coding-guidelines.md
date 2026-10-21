@@ -39,6 +39,7 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
   No notes about the generation process, no "updated to handle X", and no changelog in a docstring.
   The history goes in [`../CHANGELOG.md`](../CHANGELOG.md), and the reasons go in `memory/`.
 - **Comments and docstrings are in STE**, as all other text — see [`dos-and-donts.md`](dos-and-donts.md).
+  `check_ste.py` checks the comments and docstrings of Python files, and the comments of TOML, YAML and JSONC files.
 - **One documentation comment for each file, each type and each function.**
   Not one for each line, and it points to `memory/` for the reason.
 - **No backward-compatibility code and no migration code**, unless somebody asks for it.
@@ -91,8 +92,10 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
   The two configs can be different, and `ruff` for the automation scripts here does not require `ruff` for the project code.
   When the project code also uses `ruff`, keep one config for both — see *Where a linter config lives* below.
   The formatter has no rules of its own, only options.
-  The config sets the width 1000 and turns off the magic trailing comma, so that the formatter joins a construct into one line when it fits.
-  <!-- PLACEHOLDER: name the actual Python linters and configs of the project, if it does not use ruff (for example `flake8`, `black` and `mypy --strict`), and where each config file is. -->
+  The config sets the width 1000 and turns off the magic trailing comma.
+  Then the formatter joins a construct into one line when it fits.
+  <!-- PLACEHOLDER: if the project does not use ruff, name its Python linters and configs, and where each config file is.
+  For example: `flake8`, `black` and `mypy --strict`. -->
 
 ## Dart / Flutter
 
@@ -679,7 +682,7 @@ ignored:
 ## Markdown
 
 - **One sentence per line, and no line wrap at a fixed column.**
-- **Linted with `markdownlint` and `verify_memory.py`.**
+- **Linted with `markdownlint` and `verify_memory.py`, and checked for STE with `check_ste.py`.**
   The full set of rules and their reasons are in [`dos-and-donts.md`](dos-and-donts.md).
 
 ## LaTeX
@@ -794,7 +797,7 @@ All other rows are `not yet enforced`, and they name the `TODO.md` item that wil
 | Python | `ruff` (check and format) | [`scripts/ruff.toml`](scripts/ruff.toml), or one config shared by all Python projects | `ruff check --config memory/scripts/ruff.toml memory/scripts/` and `ruff format --check --config memory/scripts/ruff.toml memory/scripts/` | enforced (CI) |
 | Dart/Flutter | `flutter_lints` or `lints/recommended`, `dart format` | `analysis_options.yaml`, shared from the parent directory | <!-- PLACEHOLDER: `flutter analyze` / `dart analyze` and `dart format --set-exit-if-changed .`, from the directory of each package --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | TypeScript/JavaScript | `prettier` | `.prettierrc`, `.prettierignore`, created with the first file | `npx prettier --check .` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| Markdown | `markdownlint`, `verify_memory.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` | enforced (CI) |
+| Markdown | `markdownlint`, `verify_memory.py`, `check_ste.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` and `python memory/scripts/check_ste.py` | enforced (CI); STE findings are warnings |
 | Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the command, with the feature flags --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Kotlin | `ktlint`, `detekt` | `.editorconfig`, `detekt.yml`, created with the first file | `ktlint` and `detekt --config detekt.yml --build-upon-default-config` (or the Gradle task `detektMain`) | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C# | CSharpier, .NET analyzers | `.csharpierrc.json`, `Directory.Build.props`, `.editorconfig`, created with the first file | `dotnet csharpier check .` and `dotnet build` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
@@ -812,7 +815,8 @@ All other rows are `not yet enforced`, and they name the `TODO.md` item that wil
 | JSON | `jsonlint` (`@prantlf/jsonlint`) | [`../.jsonlintrc.yaml`](../.jsonlintrc.yaml) | `npx @prantlf/jsonlint@16` | enforced (CI) |
 | GitHub Actions | `actionlint` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml) | `actionlint` | enforced (CI) |
 
-<!-- DELETE the rows for the languages that this project does not use, and also put each remaining command in `commands.md`, because agents look there for commands to run. -->
+<!-- DELETE the rows for the languages that this project does not use.
+Also put each remaining command in `commands.md`, because agents look there for commands to run. -->
 
 ### Where a linter config lives
 
