@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -49,8 +49,8 @@ An unregulated conflict teaches the next reader that this whole file is advisory
   When one file in this project needs another, import it; do not shell out to it, re-exec it, or read its output.
 - **Prefer long lines to broken ones**, wherever the linter does not specifically enforce otherwise.
   The exception is markdown, which is one sentence per line — see [`dos-and-donts.md`](dos-and-donts.md).
-  Every formatter here has the width 1000: `ruff format`, Prettier, `rustfmt` and `dart format`.
-  Each one joins a construct into one line when it fits, also when the construct has a trailing comma.
+  Every formatter here has the width 1000: `ruff format`, Prettier, `rustfmt`, `dart format` and `clang-format`.
+  Each one joins a construct into one line when it fits; all but `clang-format` do this also when the construct has a trailing comma.
 - **No `TODO`, `FIXME`, `XXX` or `HACK` comments.**
   Open work goes to [`../TODO.md`](../TODO.md), with What / How / Why.
   Ruff (`FIX`) enforces this for Python; no linter enforces it for the other languages.
@@ -175,6 +175,119 @@ and `.prettierignore` next to it, because Prettier reads that file only from the
 - **Avoid locking, including around critical sections.**
   Prefer atomics and lock-free structures, then `RwLock`, and only then `Mutex`.
 - **Prefer simple synchronization to channels**: shared ownership plus direct calls for data transfer, lock-free queues for event processing.
+
+## C and C++
+
+<!-- DELETE THIS SECTION if the project has no C or C++. -->
+
+There are no C or C++ files here yet, so there is no `.clang-format` or `.clang-tidy` either — see *No config for a language nobody writes* below.
+When the first one is added, create both at the root of that project.
+`.clang-format` is the same for the two languages:
+
+```yaml
+BasedOnStyle: LLVM
+ColumnLimit: 1000
+InsertBraces: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<'
+    Priority: 1
+  - Regex: '^"'
+    Priority: 2
+```
+
+`.clang-tidy` for C:
+
+```yaml
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  clang-diagnostic-*,
+  -clang-diagnostic-unused-macros,
+  concurrency-*,
+  misc-*,
+  -misc-include-cleaner,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-identifier-length,
+  -readability-function-cognitive-complexity
+WarningsAsErrors: "*"
+HeaderFilterRegex: ".*"
+ExtraArgsBefore: ["-Wno-unknown-warning-option", "-Wno-error=unused-macros"]
+```
+
+`.clang-tidy` for C++:
+
+```yaml
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  clang-diagnostic-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  misc-*,
+  -misc-include-cleaner,
+  modernize-*,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-identifier-length,
+  -readability-function-cognitive-complexity
+WarningsAsErrors: "*"
+HeaderFilterRegex: ".*"
+ExtraArgsBefore: ["-Wno-unknown-warning-option"]
+```
+
+A project with both languages uses the C++ config with the two C additions: `-clang-diagnostic-unused-macros` in `Checks`, and `-Wno-error=unused-macros` in `ExtraArgsBefore`.
+
+- **Built with Meson and Ninja, not CMake.**
+  Use a Meson option instead of a raw compiler flag where one exists: `c_std`, `cpp_std`, `warning_level`, `werror`, `optimization`, `b_sanitize`.
+- **GCC is the default compiler** (`CC=gcc CXX=g++ meson setup build`).
+  Clang runs only inside `clang-tidy`.
+- **The default options are `c_std=c2x`, `cpp_std=c++23`, `warning_level=everything`, `werror=true` and `buildtype=debugoptimized`.**
+  The only raw flags are `-Wno-padded` for the two languages, `-Wno-c++-compat` for C and `-Wno-abi-tag` for C++.
+  `-Wpadded` reports every struct that has padding, `-Wc++-compat` checks C code against C++ rules, and `-Wabi-tag` is only for a library that must keep the old C++ string ABI.
+- **Dependencies are declared with `include_type: 'system'`**, so that warnings in their headers do not fail the build.
+- **Generated code builds in its own static library, with `override_options : ['warning_level=0']`.**
+  The strict warnings apply to the code that this project writes, not to the output of a generator.
+- **Do not commit `compile_commands.json`.**
+  Meson writes it to the build directory, and `clang-tidy` reads it there.
+- **File extensions: `.h` and `.c` for C; `.hpp` and `.cpp` for C++, with `.hxx` for header-only generic code such as templates.**
+- **Prefer one header to a header and a source file, where it applies**: small helpers and generic code, as `static inline` functions in C, and as `inline`, `constexpr` or template code in C++.
+  Keep a separate source file for a binary interface (a shared library, or an ABI that is loaded with `dlopen`), and when the implementation needs dependencies that the header must not expose.
+- **Include guards in C, `#pragma once` in C++.**
+  A guard is named `<PROJECT>_<FILE>_H`, and its `#endif` repeats the name in a comment.
+  `clang-tidy` checks each header as a file of its own, so it sees the guard macro as unused: the C config has two exceptions for this, and the GCC build still reports an unused macro in a source file.
+- **Every header compiles on its own**, because it includes what it uses.
+  The Meson `clang-tidy` target checks each header as a file of its own, so it finds a header that does not.
+- **A source file includes its own header first**, then the `<...>` headers, then the `"..."` headers.
+  `clang-format` sorts them in this order.
+- **Internal linkage for everything that is not declared in a header**: `static` in C, an anonymous namespace in C++.
+- **Mark an unused parameter with `[[maybe_unused]]`**, not with `(void)name;` or `__attribute__((unused))`.
+- **Initialize each C++ member where it is declared** (`std::vector<int> items{};`).
+  This also satisfies `-Weffc++`.
+- **A C header that C++ can include puts its declarations in an `extern "C"` block**, inside `#ifdef __cplusplus`.
+- **A function that returns allocated memory names the function that frees it**, in its documentation comment.
+- **Do not write a trailing comma in a braced list that fits on one line.**
+  `clang-format` keeps a braced list with a trailing comma on many lines, unlike the other formatters here.
+- **Formatted with `clang-format` and linted with `clang-tidy`, through the Meson targets**: `ninja -C build clang-format-check` and `ninja -C build clang-tidy`.
+  `ninja -C build clang-format` and `ninja -C build clang-tidy-fix` apply the fixes.
+  Meson 1.3 does not accept these targets in `meson compile`.
+  Meson creates them at setup time, and only when the config file exists, so run `meson setup --reconfigure build` after you add one.
+  They check the files that git tracks; list other files to skip in `.clang-format-ignore` and `.clang-tidy-ignore`.
+- **`ExtraArgsBefore` in `.clang-tidy` turns off `-Wunknown-warning-option`.**
+  `warning_level=everything` gives GCC flags that Clang does not know, and `clang-tidy` reads them from the compile commands.
+  `ExtraArgs` does not work for this: for a header, `clang-tidy` reads the flag as a file name.
+- **`misc-include-cleaner` is off**, because it requires a direct include for each name, and umbrella headers such as `<glib.h>` make that impossible.
+  `readability-function-cognitive-complexity` is off for the same reason as the Python complexity limits, `readability-identifier-length` because a short name is clear in a short scope, and `modernize-use-trailing-return-type` because it requires `auto f() -> int` for every function.
+  `readability-magic-numbers` stays on, because it enforces "named constants".
+- **Tests run with `meson test -C build`.**
 
 ## Go
 
@@ -307,6 +420,7 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 | TypeScript/JavaScript | `prettier` | `.prettierrc`, `.prettierignore`, created with the first file | `npx prettier --check .` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Markdown | `markdownlint`, `verify_memory.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` | enforced (CI) |
 | Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the invocation, with the feature flags --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| C/C++ | `clang-format`, `clang-tidy` | `.clang-format`, `.clang-tidy`, created with the first file | `ninja -C build clang-format-check` and `ninja -C build clang-tidy` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Go | `staticcheck` | — | <!-- PLACEHOLDER --> | <!-- PLACEHOLDER --> |
 | Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` | not yet enforced — no scripts here yet |
 | Makefile | `checkmake` | `checkmake.ini`, auto-discovered | `checkmake Makefile` | not yet enforced — no Makefile here yet |
@@ -323,7 +437,7 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 When several projects use the same language, keep one config for all of them: in their common parent directory, or in one of the projects.
 The other projects reference it, so that a change is made in one place.
 
-- `ruff`, Prettier, `rustfmt`, `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory by themselves.
+- `ruff`, Prettier, `rustfmt`, `clang-format`, `clang-tidy`, `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory by themselves.
 - A config in another project needs an explicit reference: `extend = "<path>"` in a `ruff.toml`, `extends` in a `tsconfig.json`, and `include:` in an `analysis_options.yaml`.
 
 ### No config for a language nobody writes
