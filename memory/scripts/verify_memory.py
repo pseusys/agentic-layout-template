@@ -36,10 +36,9 @@ from os.path import normpath
 from pathlib import Path
 from re import IGNORECASE, MULTILINE, Match
 from re import compile as re_compile
-from sys import exit, stderr
+from sys import stderr
 
-# `compile` is aliased above because it shadows a builtin; `exit` is not,
-# because sys.exit is the one every reader means by that name.
+# `compile` is aliased above because it shadows a builtin.
 
 ENCODING = "utf-8"
 NEWLINE = "\n"
@@ -129,7 +128,7 @@ def markdown_files(root: Path) -> list[str]:
 
 
 def memory_docs(root: Path) -> list[str]:
-    """The knowledge-base documents that must appear in both indexes."""
+    """Return the knowledge-base documents that must appear in both indexes."""
     docs: list[str] = []
     for rel in markdown_files(root):
         parts = rel.split(POSIX_SEP)
@@ -144,7 +143,7 @@ def memory_docs(root: Path) -> list[str]:
 
 
 def read(root: Path, rel: str) -> str:
-    """The full text of one file, addressed relative to the repository root."""
+    """Return the full text of one file, addressed relative to the repository root."""
     return (root / rel).read_text(encoding=ENCODING)
 
 
@@ -166,7 +165,7 @@ def check_links(root: Path, report: Report) -> None:
 
 
 def linked_docs(root: Path, index_rel: str) -> set[str]:
-    """The documents an index file links to, as repository-relative paths."""
+    """Return the documents that an index file links to, as repository-relative paths."""
     # normpath, not a Path method, because a lexical ".." collapse is needed
     # without touching the filesystem -- pathlib deliberately has no such
     # method -- and its native-separator output still needs the sep -> POSIX_SEP
@@ -227,7 +226,6 @@ def fix_sentence_breaks(root: Path, report: Report, exempt: list[str]) -> None:
     guaranteed to report zero "two sentences on one line" warnings afterward.
     Never touches fenced code blocks or `exempt` paths, for the same reason `check_style` skips them.
     """
-
     fixed_files = 0
     fixed_lines = 0
     for rel in markdown_files(root):
@@ -267,7 +265,7 @@ def fix_sentence_breaks(root: Path, report: Report, exempt: list[str]) -> None:
 
 
 def check_style(root: Path, report: Report, exempt: list[str]) -> None:
-    """The markdown conventions that a config-driven linter cannot express, `exempt` paths aside."""
+    """Check the markdown conventions that a config-driven linter cannot express, `exempt` paths aside."""
     checked = 0
     exempted = 0
     for rel in markdown_files(root):
@@ -359,4 +357,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    exit(main())
+    raise SystemExit(main())

@@ -208,9 +208,10 @@ Run the script first, because it covers most of this list mechanically:
 ```bash
 python memory/scripts/verify_memory.py --strict
 ruff check --config memory/scripts/ruff.toml memory/scripts/
+ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 ```
 
-These are the same two commands the lint workflow runs, so a pass here is a pass in CI.
+These are the same three commands the lint workflow runs, so a pass here is a pass in CI.
 
 Then check by hand what the script cannot:
 
@@ -232,11 +233,10 @@ Then report to the user: which files are filled, which are deliberately empty an
   Two orientation files drift, and the stale one is always the one that gets read.
 - **`.gitattributes` normalizes line endings to LF**, so a checkout is byte-identical on every platform.
   If this repository already has one, merge the `* text=auto eol=lf` line into it rather than replacing the file.
-- **If Python is written anywhere outside `memory/scripts/`, move the ruff config to the project root.**
-  Ruff reads the nearest config above each file, so a single `ruff.toml` at the root (or a `[tool.ruff]` block in an existing `pyproject.toml`) covers the automation scripts as well as the project's own code — one set of rules, one place to change them.
-  Delete `memory/scripts/ruff.toml` when you do, and update the four references to it: the Python section and the linter table in `memory/coding-guidelines.md`, the lint rule in `memory/automation-scripts.md`, and the lint command in `memory/commands.md`.
-  `verify_memory.py` will fail on any link you miss.
-  Keep two configs only if the scripts genuinely need different rules from the project — and if you do, say why in a comment at the top of both, because the next person will otherwise assume one of them is stale.
+- **If Python is written anywhere outside `memory/scripts/`, keep one ruff config for all Python projects** — see *Where a linter config lives* in `memory/coding-guidelines.md`.
+  Move it to their common parent directory, usually the project root (a `ruff.toml`, or a `[tool.ruff]` block in an existing `pyproject.toml`), and delete `memory/scripts/ruff.toml`: ruff reads the nearest config above each file, so one config covers the automation scripts and the project's own code.
+  If the scripts need different rules, keep a `memory/scripts/ruff.toml` that contains `extend = "<path to the shared config>"` and changes only those rules, with a comment that says why.
+  Then update every reference to the old path: `git grep -n "scripts/ruff.toml"` lists them, and `verify_memory.py` fails on any markdown link that you miss.
 - The lint workflow in `.github/workflows/lint.yaml` already runs `verify_memory.py --strict` on every branch.
   Add a job per language as you fill in the linter table, and consider a pre-commit hook for the same commands so failures arrive before the push rather than after.
 - Consider an allowlist for the read-only commands this project runs constantly, so agents do not stall on permission prompts.

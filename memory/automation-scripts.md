@@ -58,6 +58,7 @@ An unused script rots faster than an unread document: it fails by giving a confi
 
 ```bash
 ruff check --config memory/scripts/ruff.toml memory/scripts/
+ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 ```
 
 ## The scripts that exist
