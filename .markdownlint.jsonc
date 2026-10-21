@@ -29,6 +29,9 @@
   // See "Documentation" in memory/dos-and-donts.md for why.
   "MD013": false,
 
+  // Makefile recipes are tab-indented; Make rejects spaces there.
+  "MD010": { "ignore_code_languages": ["makefile"] },
+
   // Placeholders are written as <angle-bracket-slots>, which a linter cannot
   // tell apart from inline HTML.
   "MD033": false,

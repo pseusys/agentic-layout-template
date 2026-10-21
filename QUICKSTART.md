@@ -142,7 +142,7 @@ This is the whole of the adaptation:
 4. **`memory/core-mechanics.md`** — the mechanism, the source of truth, the components.
    Tunables go in its table at the bottom until there are too many to fit.
 5. **`memory/coding-guidelines.md`** — delete the sections for languages this project does not use, add one for any it does that is missing, and fill the linter table.
-   Every surviving row's command also goes into `memory/commands.md`.
+   Every surviving row's command also goes into `memory/commands.md`, and its `Status` says whether CI actually runs it today.
 6. **`memory/dos-and-donts.md`** — house rules.
    The code and documentation sections are largely ready as written; the evidence section needs this project's answers, and most of it gets deleted if success here is qualitative.
 7. **`README.md`** — write it last, because it is a summary and you now have something to summarize.
@@ -230,6 +230,8 @@ Then report to the user: which files are filled, which are deliberately empty an
 
 - If the assistant uses `CLAUDE.md`, make it a pointer to `AGENTS.md` rather than a second copy of the same content.
   Two orientation files drift, and the stale one is always the one that gets read.
+- **`.gitattributes` normalizes line endings to LF**, so a checkout is byte-identical on every platform.
+  If this repository already has one, merge the `* text=auto eol=lf` line into it rather than replacing the file.
 - **If Python is written anywhere outside `memory/scripts/`, move the ruff config to the project root.**
   Ruff reads the nearest config above each file, so a single `ruff.toml` at the root (or a `[tool.ruff]` block in an existing `pyproject.toml`) covers the automation scripts as well as the project's own code — one set of rules, one place to change them.
   Delete `memory/scripts/ruff.toml` when you do, and update the four references to it: the Python section and the linter table in `memory/coding-guidelines.md`, the lint rule in `memory/automation-scripts.md`, and the lint command in `memory/commands.md`.
@@ -239,6 +241,23 @@ Then report to the user: which files are filled, which are deliberately empty an
   Add a job per language as you fill in the linter table, and consider a pre-commit hook for the same commands so failures arrive before the push rather than after.
 - Consider an allowlist for the read-only commands this project runs constantly, so agents do not stall on permission prompts.
 - Commit the adaptation as one commit, separate from any code change.
+
+---
+
+## Phase 7 — audit what was already here
+
+**Skip this phase only if the repository was empty before this layout arrived.**
+Everything written before it was written without these rules, so it disagrees with them until someone has checked.
+
+Audit the existing content against the rules you just filled in: [`memory/coding-guidelines.md`](memory/coding-guidelines.md) per language, and the workflow and documentation rules in [`memory/dos-and-donts.md`](memory/dos-and-donts.md).
+Ask the user first about anything that changes what counts as a conflict — which paths are vendored, generated or frozen, and which rules they already want an exception to.
+One batch of questions beforehand is cheaper than an audit that assumed wrong.
+
+Every conflict is regulated the way [`memory/coding-guidelines.md`](memory/coding-guidelines.md) says: an exception written into the guidelines, or the code fixed.
+Until it is, it is a `TODO.md` item — and this phase is normally the largest batch of items the adaptation produces.
+Fix nothing here; the adaptation stays one commit, separate from any code change.
+
+Report the audit as counts per rule rather than a list of every file, and name the conflicts you would settle with an exception.
 
 ---
 

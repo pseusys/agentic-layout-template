@@ -1,0 +1,3 @@
+# Line endings are normalized to LF, so a checkout produces identical bytes on
+# every platform and a Windows checkout does not diff as a whole-file rewrite.
+* text=auto eol=lf

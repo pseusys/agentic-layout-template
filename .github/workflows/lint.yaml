@@ -54,7 +54,8 @@ jobs:
           args: 'check --config memory/scripts/ruff.toml memory/scripts'
 
       # Links resolve, both indexes match the files on disk, and the markdown
-      # house rules hold. `--strict` fails on style warnings too.
+      # house rules hold. `--strict` fails on style warnings too; a legacy path
+      # gets `--style-exempt '<glob>'` here rather than a dropped flag.
       - name: Verify the knowledge base 🧠
         shell: bash
         run: python memory/scripts/verify_memory.py --strict
