@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -244,6 +244,41 @@ ignored:
 - **Linted with `markdownlint` and `verify_memory.py`.**
   The full rule set and the reasoning behind it are in [`dos-and-donts.md`](dos-and-donts.md).
 
+## YAML and JSON
+
+YAML and JSON here are configuration: the CI workflows and the linter configs.
+Prettier does not format them — see *TypeScript and JavaScript* above.
+
+No JSON linter runs in CI yet, and `.markdownlint.jsonc` is the only JSON file here.
+To add one, create `.jsonlintrc.yaml` at the repository root containing:
+
+```yaml
+# jsonlint configuration: syntax, comments and duplicate keys only.
+mode: cjson            # accept comments, as in .markdownlint.jsonc
+duplicate-keys: false  # false means: a duplicate key is an error
+continue: true         # check every file, not only up to the first error
+quiet: true            # do not print the parsed JSON
+log-files: true        # print the name of each checked file
+# `**` does not enter a hidden directory, and does not match a hidden file.
+# Add a pattern for each hidden directory that holds JSON, such as .vscode/.
+patterns:
+  - "**/*.json"
+  - "**/*.jsonc"
+  - "**/.*.json"
+  - "**/.*.jsonc"
+  - "!**/node_modules"
+  - "!**/venv*/**"
+```
+
+- **Indent with spaces.**
+  YAML requires spaces, and JSON uses the same style.
+  `yamllint` enforces this for YAML; no linter enforces it for JSON.
+- **YAML is linted with `yamllint`**, configured in [`../.yamllint.yaml`](../.yamllint.yaml).
+  It checks syntax and layout, and `actionlint` checks what a workflow means, so the two run together on the workflows.
+  The config changes the three default rules that clash with workflows: `document-start` is off, `truthy` does not check keys (the trigger key `on:`), and `line-length` allows 1000.
+- **JSON is linted with `jsonlint`** from the npm package `@prantlf/jsonlint`: syntax, comments and duplicate keys.
+  Its format check (`--check`) puts each object member on its own line, which is against "join when it fits", so the config does not turn it on.
+
 ## GitHub Actions
 
 <!-- DELETE THIS SECTION if the project has no CI. -->
@@ -273,6 +308,7 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
   Key it on a hash of whatever determines the contents (`hashFiles('**/*.lock')`) so it invalidates itself; a fixed key is a stale cache nobody notices, which is worse than none.
 - **Linted with `actionlint`**, configured in [`../.github/actionlint.yaml`](../.github/actionlint.yaml).
   It also runs `shellcheck` over every `run:` block, which is the other reason a `run:` longer than a command belongs in [`../.github/scripts/`](../.github/scripts/).
+  `yamllint` also lints the workflows, for syntax and layout — see *YAML and JSON* above.
 
 When CI grows past linting — build matrices, release pipelines, scheduled jobs, anything with secrets — it has earned a `ci.md` of its own.
 The criteria are in [`README.md`](README.md).
@@ -295,6 +331,8 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 | Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` | not yet enforced — no scripts here yet |
 | Makefile | `checkmake` | `checkmake.ini`, auto-discovered | `checkmake Makefile` | not yet enforced — no Makefile here yet |
 | Dockerfile | `hadolint` | `.hadolint.yaml` | <!-- PLACEHOLDER --> | not yet enforced — no Dockerfile here yet |
+| YAML | `yamllint` | [`../.yamllint.yaml`](../.yamllint.yaml) | `yamllint --strict .` | enforced (CI) |
+| JSON | `jsonlint` (`@prantlf/jsonlint`) | `.jsonlintrc.yaml`, created with its CI step | `npx @prantlf/jsonlint` | not yet enforced — no CI step yet |
 | GitHub Actions | `actionlint` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml) | `actionlint` | enforced (CI) |
 
 <!-- DELETE the rows for languages this project does not use, and put every surviving command in `commands.md` as well, because that is where an agent looks for something to run. -->
@@ -305,7 +343,7 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 When several projects use the same language, keep one config for all of them: in their common parent directory, or in one of the projects.
 The other projects reference it, so that a change is made in one place.
 
-- `ruff`, Prettier, `rustfmt`, `shellcheck` and the Dart analyzer find a config in a parent directory by themselves.
+- `ruff`, Prettier, `rustfmt`, `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory by themselves.
 - A config in another project needs an explicit reference: `extend = "<path>"` in a `ruff.toml`, `extends` in a `tsconfig.json`, and `include:` in an `analysis_options.yaml`.
 
 ### No config for a language nobody writes

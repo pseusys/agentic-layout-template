@@ -65,6 +65,7 @@ python memory/scripts/verify_memory.py # docs: links, indexes, markdown rules
 ruff check --config memory/scripts/ruff.toml memory/scripts/            # the automation scripts here
 ruff format --check --config memory/scripts/ruff.toml memory/scripts/   # their formatting; drop --check to apply it
 actionlint                                                              # workflows, plus shellcheck on run: blocks
+yamllint --strict .                                                     # every YAML file: syntax and layout
 npx markdownlint-cli2 "**/*.md"                                         # markdown, if Node is available
 <project-linters>                                                       # one line per language in use
 ```

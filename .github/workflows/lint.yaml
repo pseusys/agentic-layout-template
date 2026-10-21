@@ -16,6 +16,9 @@ on:
       - '.github/workflows/**'
       - '.github/actionlint.yaml'
       - '.github/scripts/**'
+      - '.yamllint.yaml'
+      - '**.yaml'
+      - '**.yml'
 
 # PLACEHOLDER: replace `main` below with this repository's default branch.
 # Runs on the default branch are left alone; a push to any other branch
@@ -37,6 +40,13 @@ jobs:
       # longer than a command belongs in .github/scripts/ instead.
       - name: Lint workflows 🧪
         uses: raven-actions/actionlint@v2
+
+      # yamllint checks the syntax and layout of every YAML file; actionlint
+      # above checks what the workflows mean. .yamllint.yaml keeps the two
+      # from clashing.
+      - name: Lint YAML 🧾
+        shell: bash
+        run: pipx run yamllint --strict .
 
       - name: Lint markdown 📝
         uses: DavidAnson/markdownlint-cli2-action@v19

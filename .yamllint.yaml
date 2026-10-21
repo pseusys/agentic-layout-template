@@ -1,0 +1,30 @@
+# yamllint configuration for every YAML file in this repository.
+#
+#     yamllint --strict .
+#
+# yamllint checks the YAML syntax and layout. actionlint checks what a GitHub
+# Actions workflow means. The default rules apply, with three changes for
+# workflows, so that the two linters do not clash.
+#
+# Rules: https://yamllint.readthedocs.io/en/stable/rules.html
+
+extends: default
+
+# Installed trees hold YAML that this repository does not own. The patterns
+# match at any depth. Do not use `ignore-from-file: .gitignore` here: yamllint
+# reads that path from the directory where it runs, not from this file.
+ignore: |
+  node_modules/
+  .venv*/
+  venv*/
+
+rules:
+  # A workflow does not start with "---".
+  document-start: disable
+  # `on:` is the trigger key of a workflow, but YAML 1.1 also reads "on" as a
+  # boolean. Values are still checked.
+  truthy:
+    check-keys: false
+  # The same width as the formatters — see memory/coding-guidelines.md.
+  line-length:
+    max: 1000
