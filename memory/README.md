@@ -2,122 +2,126 @@
 
 *keywords:* memory, knowledge base, index, growing memory, new doc
 
-Everything that would otherwise inflate `AGENTS.md`, `CHANGELOG.md` or a code docstring.
-Start with [`../AGENTS.md`](../AGENTS.md) for orientation; come here for depth.
+This directory holds each fact that would otherwise make `AGENTS.md`, `CHANGELOG.md` or a code docstring too long.
+Start with [`../AGENTS.md`](../AGENTS.md) for the orientation, and come here for the details.
 
 <!--
   THIS FILE IS THE INDEX.
-  Its job is routing, not content — one line per file, saying what is IN it, not what it is called.
+  Its job is to send the reader to a file, not to hold content.
+  It has one line for each file, which says what is IN the file, not what its name is.
   RULES:
-    - Every file in `memory/` appears in exactly one group below.
-    - The "What's in it" column names the specific things the file answers, so a reader can tell from here whether it is the right file.
-      "Details about the data" is a wasted row; "what one row is, in what units, and what a rebuild invalidates" is a useful one.
-    - Delete rows for files you delete.
-      A link to a missing file teaches every future agent that this index cannot be trusted.
-    - Adding a file means three edits in one commit: the file, a row here, and a row in `keywords.md`.
+    - Each file in `memory/` is in exactly one group below.
+    - The "What it contains" column names the questions that the file answers.
+      Then a reader can see here if it is the correct file.
+      "Details about the data" is a useless row.
+      "What one row is, in which units, and what a rebuild makes out of date" is a useful row.
+    - Delete the rows of the files that you delete.
+      A link to a missing file teaches every later agent that it cannot trust this index.
+    - A new file needs three edits in one commit: the file, a row here, and a row in `keywords.md`.
   KEEP THE GROUPS SEPARATE.
-  Mixing decision records with how-it-works docs is what makes knowledge bases rot.
-  Rename the groups if this project's natural split differs; keep the split.
+  If decision records and how-it-works docs mix, the knowledge base becomes useless.
+  Rename the groups if this project has a different natural split, but keep a split.
 -->
 
 ## Rules and routing
 
-| File | What's in it |
+| File | What it contains |
 | --- | --- |
-| [`keywords.md`](keywords.md) | Which document to read when, keyed by the words that appear in a request. |
-| [`dos-and-donts.md`](dos-and-donts.md) | House rules: workflow, doc conventions, evidence standards, what to re-run after a change. |
-| [`coding-guidelines.md`](coding-guidelines.md) | How code is written here, per language, and the linter and config that enforce each set. |
-| [`gotchas.md`](gotchas.md) | Platform and environment traps that have cost real debugging time. |
+| [`keywords.md`](keywords.md) | Which document to read and when, sorted by the words that occur in a request. |
+| [`dos-and-donts.md`](dos-and-donts.md) | House rules: the workflow, the doc rules, the evidence standards, and what to run again after a change. |
+| [`coding-guidelines.md`](coding-guidelines.md) | How code is written here, for each language, and the linter and the config that enforce each set of rules. |
+| [`gotchas.md`](gotchas.md) | Problems of the platform and the environment that already cost real debug time. |
 
 ## The system
 
-| File | What's in it |
+| File | What it contains |
 | --- | --- |
-| [`core-mechanics.md`](core-mechanics.md) | <!-- PLACEHOLDER: how the central decision or transformation is made, end to end, plus which file is the source of truth for behavior. --> |
-| [`commands.md`](commands.md) | Every routine invocation, with the flags actually used, in pipeline order. |
+| [`core-mechanics.md`](core-mechanics.md) | <!-- PLACEHOLDER: how the central decision or transformation is made, from start to end, and which file is the primary source for the behavior. --> |
+| [`commands.md`](commands.md) | Each routine command, with the flags that people actually use, in the order of the pipeline. |
 
-## Tooling and operations
+## Tools and operations
 
-| File | What's in it |
+| File | What it contains |
 | --- | --- |
-| [`automation-scripts.md`](automation-scripts.md) | When to write a script instead of repeating a task, and the rules those scripts follow. |
+| [`automation-scripts.md`](automation-scripts.md) | When to write a script instead of a repeated task, and the rules for those scripts. |
 | [`scripts/`](scripts/) | The scripts themselves. Start with `verify_memory.py`. |
 
 ## Decisions and history
 
-| File | What's in it |
+| File | What it contains |
 | --- | --- |
-| [`rejected-ideas.md`](rejected-ideas.md) | Tested and rejected, with what would be needed to reopen. Check here before proposing. |
-| [`changelog-archive/`](changelog-archive/) | Frozen `CHANGELOG-v*.md` from past releases. Grep here when a search of the live changelog turns up nothing. |
+| [`rejected-ideas.md`](rejected-ideas.md) | Ideas that were tested and rejected, with what is necessary to open them again. Look here before you propose an idea. |
+| [`changelog-archive/`](changelog-archive/) | The frozen `CHANGELOG-v*.md` files of earlier releases. Search here when a search of the current changelog finds nothing. |
 
-Step-by-step history for the current release is in [`../CHANGELOG.md`](../CHANGELOG.md).
-Open work is in [`../TODO.md`](../TODO.md).
+The history of the current release, step by step, is in [`../CHANGELOG.md`](../CHANGELOG.md).
+The open work is in [`../TODO.md`](../TODO.md).
 
 ---
 
-## Growing this knowledge base
+## How this knowledge base grows
 
 The files above are the seed set.
-Every project earns all of them, and none of them assumes anything about the domain.
-**Everything else is created when it is needed, not before.**
+Every project needs all of them, and none of them expects anything about the domain.
+**Create every other file when it is necessary, not before.**
 
-There are no template files waiting to be filled in.
-A stub still appears in this index and still gets opened, which teaches that the index is padding.
+There are no template files that wait for content.
+A stub is in this index, and agents open it, so it teaches them that the index contains empty files.
 
-### When a fact earns a new file
+### When a fact needs a new file
 
-A new file is justified when **all three** are true:
+A new file is correct when **all three** conditions are true:
 
-1. The fact is durable — it describes how things *are*, not what happened.
-   What happened goes in `CHANGELOG.md`; what is open goes in `TODO.md`.
-2. It has been re-derived twice, or cost more than an hour once.
-3. It does not fit an existing file's scope.
+1. The fact stays true for a long time: it describes how things *are*, not what happened.
+   What happened goes in `CHANGELOG.md`, and what is open goes in `TODO.md`.
+2. Somebody derived it again twice, or it cost more than one hour once.
+3. It does not fit the scope of an existing file.
 
-Until all three hold, put it in the closest existing file — usually `gotchas.md` or `core-mechanics.md`.
-Most projects run for months on the seed set alone.
+Until all three are true, put the fact in the closest existing file, usually `gotchas.md` or `core-mechanics.md`.
+Most projects work for months with only the seed set.
 
-### Files projects commonly grow into
+### Files that projects often add
 
-Not a checklist: each row is a trigger that may never fire here.
-When one does, create the file, answer the question in the third column, and add its rows to this index and to `keywords.md`.
+This is not a checklist: each row is a trigger that possibly never occurs here.
+When one occurs, create the file, answer the question in the third column, and add its rows to this index and to `keywords.md`.
 
-| Create | When | The question it must answer |
+| Create | When | The question that it must answer |
 | --- | --- | --- |
-| `data-model.md` | The project owns persistent data an agent could misread. | What is one record, in what units, and what does a rebuild invalidate? |
-| `parameters.md` | Tunables outgrow the table in `core-mechanics.md`, or any live value differs from the repo default. | What is this set to right now, and where is that value read? |
-| `interpreting-evaluation.md` | Success is a number, and that number is optimistic in ways the number itself cannot show. | By how much should I discount this figure, and why? |
-| `performance-log.md` | That number is recorded repeatedly and rows get compared to each other. | Is this getting better or worse, and what moved it? |
-| `<tool-name>.md` | One script of your own carries the analysis and has flags that change *what is measured*. | Which invocation answers my question, and what does its output not include? |
-| `external-apis.md` | One provider has produced more than a couple of surprises. | What does this service do that its own documentation does not say? |
-| `regenerating-artifacts.md` | A committed file is build output rather than source. | Which command rebuilds it, and what must match production for the result to be valid? |
-| `<subsystem>.md` | Explaining one component takes more than a paragraph **and** it can fail independently of the core mechanics. | What states does it have, and what does it do that nobody would infer from the code? |
-| `deployment.md` | Anything reaches an environment you do not edit directly. | What is the one deploy command, and what fails silently? |
-| `invalidation-plan.md` | The project has been re-validated end to end by hand at least once. | Given what changed, what has to be re-run, and what proves it passed? |
-| `experiments/<YYYY-MM>-<slug>.md` | You are about to run something you want to come out a particular way. | What did I predict, and what will I do with each possible outcome? |
+| `data-model.md` | The project owns persistent data that an agent can read wrongly. | What is one record, in which units, and what does a rebuild make out of date? |
+| `parameters.md` | The settings do not fit in the table in `core-mechanics.md` any more, or a live value is different from the default in the repository. | What is this value now, and where does the code read it? |
+| `interpreting-evaluation.md` | Success is a number, and that number is too optimistic in ways that the number itself cannot show. | By how much must I reduce this number, and why? |
+| `performance-log.md` | People record that number again and again and compare the rows. | Does this become better or worse, and what changed it? |
+| `<tool-name>.md` | One script of your own does the analysis, and it has flags that change *what it measures*. | Which command answers my question, and what does its output not include? |
+| `external-apis.md` | One provider surprised people more than two times. | What does this service do that its own documentation does not say? |
+| `regenerating-artifacts.md` | A committed file is build output, not source. | Which command builds it again, and what must agree with production so that the result is valid? |
+| `<subsystem>.md` | The explanation of one component needs more than a paragraph, **and** the component can fail independently of the core mechanics. | Which states does it have, and what does it do that nobody would see in the code? |
+| `deployment.md` | Something goes to an environment that you do not edit directly. | What is the one deploy command, and what fails without an error? |
+| `invalidation-plan.md` | Somebody checked the whole project again by hand at least once. | After this change, what must run again, and what proves that it passed? |
+| `experiments/<YYYY-MM>-<slug>.md` | You are about to run something, and you want a specific result. | What did I predict, and what will I do with each possible result? |
 
-The last row matters most: a decision rule written after seeing the result is the rule that result satisfies.
+The last row is the most important: if you write the decision rule after you see the result, the rule always agrees with that result.
 
-### Conventions every file here follows
+### Rules that every file here follows
 
-- **A `*keywords:*` line** directly under the title, holding the symbols someone would grep.
-  Same convention as `CHANGELOG.md`, so one search covers both.
-- **Present tense only.**
+- **A `*keywords:*` line** directly under the title, with the symbols that somebody would search for with grep.
+  `CHANGELOG.md` uses the same rule, so one search covers both.
+- **Only the present tense.**
   Dates and history belong in `CHANGELOG.md`.
-- **Every rule carries its incident**, in a `*Because:*` clause.
-- **Short.**
-  One precise sentence beats three thorough ones.
-  Give a rule its reason only where the reason changes what someone does; cut restatements, second examples and closing aphorisms.
-  When a file grows, look for what to delete before what to add.
-- **One sentence per line**, and the rest of the markdown conventions in [`dos-and-donts.md`](dos-and-donts.md).
+- **Each rule has its incident**, in a `*Because:*` clause.
+- **Short text.**
+  One precise sentence is better than three long ones.
+  Give the reason for a rule only where the reason changes what somebody does.
+  Remove repeated statements, second examples and closing statements.
+  When a file grows, look first for text to delete, and only then for text to add.
+- **One sentence per line**, and the other Markdown rules in [`dos-and-donts.md`](dos-and-donts.md).
 - **Rows in this index and in `keywords.md`**, added in the same commit as the file.
 
 ### When to split a file
 
-Split when two of its sections answer questions asked by different people at different times.
-Length alone is a weak signal; two audiences is a strong one.
-Past roughly 150 lines, look for the cut — or for the padding.
+Split a file when two of its sections answer questions that different people ask at different times.
+Length alone is a weak sign; two different groups of readers is a strong sign.
+After approximately 150 lines, look for the place to split, or for text that is not necessary.
 
 ### When to delete a file
 
-If a file has been empty, or unopened, for a month, delete it and its two index rows.
-Git has the history, and the criteria above will tell you if it is earned again.
+If a file stays empty, or nobody opens it, for one month, delete it and its two index rows.
+Git keeps the history, and the conditions above tell you if the project needs the file again.

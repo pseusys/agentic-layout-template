@@ -3,28 +3,28 @@
 #     ruff check --config memory/scripts/ruff.toml memory/scripts/
 #     ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 #
-# This file governs `memory/scripts/` only, because ruff reads the nearest
+# This file applies only to `memory/scripts/`, because ruff reads the nearest
 # config above each file. It is the worked example: it enforces the Python
-# rules in memory/coding-guidelines.md on real code that ships with the layout.
+# rules in memory/coding-guidelines.md on real code that comes with the layout.
 #
-# `memory/scripts/` is a Python project of its own, so its config sits at its
+# `memory/scripts/` is a separate Python project, so its config is at its
 # root — see "Where a linter config lives" in memory/coding-guidelines.md.
 # When the repository has more Python projects, keep one config for all of
 # them: in their common parent directory, or in one of the projects. Ruff finds
 # a config in a parent directory by itself. A config in another project needs a
 # reference: a ruff.toml that contains only `extend = "<path to the config>"`.
 #
-# A single rule is written by its name, with its code in a comment. Ruff reads
-# rule names from version 0.15.20. A group is written by its code, because
-# ruff does not accept a linter name as a selector.
+# Write a single rule by its name, with its code in a comment. Ruff reads rule
+# names from version 0.15.20. Write a group by its code, because ruff does not
+# accept a linter name as a selector.
 #
 # Rules: https://docs.astral.sh/ruff/rules/
 # Settings: https://docs.astral.sh/ruff/settings/
 
 required-version = ">=0.15.20"
 
-# Long lines are preferred over broken ones — see memory/coding-guidelines.md.
-# This value is a limit for runaway lines, not a target for wrapping.
+# Long lines are better than broken lines — see memory/coding-guidelines.md.
+# This value is a limit for lines that are much too long, not a target width.
 # Prettier, rustfmt and the Dart formatter use the same width.
 line-length = 1000
 
@@ -99,7 +99,7 @@ extend-select = [
 ]
 
 ignore = [
-    "any-type",                # ANN401: `Any` is allowed where a library gives nothing better
+    "any-type",                # ANN401: `Any` is permitted where a library gives no better type
     "missing-trailing-comma",  # COM812: the formatter adds and removes trailing commas, and ruff reports a conflict with it
 
     # These bandit rules flag the use of a module or a function, not a defect.
@@ -151,7 +151,7 @@ ignore = [
     "re-sub-positional-args",                       # B034
     "shebang-missing-python",                       # EXE003: a shebang can name another runner, for example `uv`
 
-    # Formatted strings in logging calls are allowed.
+    # Formatted strings in logging calls are permitted.
     "logging-string-format",   # G001
     "logging-percent-format",  # G002
     "logging-string-concat",   # G003
@@ -175,20 +175,21 @@ ignore = [
     "too-many-statements-in-try-clause",  # PLW0717
 
     # These rules ask for a custom exception class or a helper function.
-    # That is premature abstraction — see memory/dos-and-donts.md.
+    # That is an abstraction that comes too early — see memory/dos-and-donts.md.
     "raise-vanilla-args",  # TRY003
     "raise-within-try",    # TRY301
 ]
 
-# Per-file exceptions. Give each one a comment with its reason. An ignore with
-# no reason looks the same as a mistake six months later.
+# Exceptions for single files. Give each one a comment with its reason. After
+# six months, an ignore with no reason looks the same as a mistake.
 [lint.per-file-ignores]
 # "tests/**" = ["assert", "magic-value-comparison"]   # S101, PLR2004: pytest uses `assert`, and tests compare with literal values
-# "path/to/entrypoint.py" = ["missing-type-function-argument"]   # ANN001: script entrypoint, argv is untyped
-# "path/to/generators/*.py" = ["magic-value-comparison"]   # PLR2004: inline numeric constants are the subject matter
+# "path/to/entrypoint.py" = ["missing-type-function-argument"]   # ANN001: script entry point, argv has no type
+# "path/to/generators/*.py" = ["magic-value-comparison"]   # PLR2004: the numeric constants are the content of these files
 
-# Google-style docstrings. This convention also settles the two conflicting
-# pairs D203/D211 and D212/D213, and turns off the numpy-only section rules.
+# Google-style docstrings. This convention also settles the two pairs of rules
+# that conflict (D203/D211 and D212/D213), and it turns off the section rules
+# that apply only to the numpy style.
 [lint.pydocstyle]
 convention = "google"
 
@@ -201,8 +202,8 @@ ignore-one-line-docstrings = true
 [lint.isort]
 split-on-trailing-comma = false
 
-# Import aliases this project considers canonical. Ruff ships sensible defaults
-# (numpy as np, pandas as pd); add only what is specific here.
+# The import aliases that this project uses as standard. Ruff has good defaults
+# (numpy as np, pandas as pd); add only the aliases of this project.
 [lint.flake8-import-conventions.aliases]
 # numpy = "np"
 # "matplotlib.pyplot" = "plt"

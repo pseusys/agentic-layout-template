@@ -1,3 +1,3 @@
-# Line endings are normalized to LF, so a checkout produces identical bytes on
-# every platform and a Windows checkout does not diff as a whole-file rewrite.
+# Git stores all line endings as LF, so a checkout gives the same bytes on every
+# platform, and a checkout on Windows does not show as a change of each line.
 * text=auto eol=lf

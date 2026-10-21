@@ -2,29 +2,31 @@
 
 *keywords:* <platform>, encoding, environment traps, import error, path
 
-Platform and environment traps that have cost real debugging time.
+This file lists the problems of the platform and the environment that already cost real debug time.
 
 <!--
-  WHAT BELONGS HERE:
-  one-line facts about the ENVIRONMENT that are true regardless of the project's domain.
-  OS quirks, encoding defaults, shell behavior, library settings that crash on this platform, tool flags that silently do nothing.
-  Third-party API and vendor-service quirks start here too, as one-liners, and move to their own `external-apis.md` once one provider has produced more than a couple of them.
+  WHAT GOES HERE:
+  one-line facts about the ENVIRONMENT that are true in every domain of the project.
+  For example: strange behavior of the operating system, encoding defaults, and shell behavior.
+  Other examples are library settings that crash on this platform, and tool flags that have no effect and give no message.
+  Problems with third-party APIs and vendor services also start here, as one line each.
+  They move to a separate `external-apis.md` when one provider caused more than two of them.
 
-  WHAT DOES NOT BELONG HERE:
-  anything about the project's own logic, which is `core-mechanics.md`.
+  WHAT DOES NOT GO HERE:
+  facts about the logic of the project itself, which go in `core-mechanics.md`.
 
   THE TEST FOR AN ENTRY:
-  it cost more than fifteen minutes once, and it will happen again to someone who has not seen it.
+  it cost more than fifteen minutes once, and it will occur again to somebody who did not see it.
 
   KEEP EACH ENTRY TO ONE LINE.
-  This file is scanned, not read, and it stops being scanned above about twenty lines.
-  Put the symptom first and the fix second, because the symptom is what a reader arrives with.
+  People scan this file and do not read it, and they stop when it is longer than approximately twenty lines.
+  Put the symptom first and the fix second, because the reader comes with the symptom.
 
-  START IT EMPTY.
-  Every entry should be earned, and there is nothing here to pre-populate.
+  START WITH AN EMPTY FILE.
+  Each entry must come from a real incident, and there is nothing to fill in advance.
 -->
 
 <!--
-  PLACEHOLDER: one bullet per trap, in the shape "<symptom> — <cause and fix>".
-  A file with nothing under this comment is a correct state for a young project, not an unfinished one.
+  PLACEHOLDER: one bullet for each problem, in the shape "<symptom> — <cause and fix>".
+  For a young project, a file with nothing under this comment is correct, not unfinished.
 -->

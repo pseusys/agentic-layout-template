@@ -1,29 +1,30 @@
 #!/usr/bin/env python3
-"""Verify the knowledge base and the repository's markdown house rules.
+"""Verify the knowledge base and the Markdown house rules of the repository.
 
 Checks, in order:
 
-  1. links      every relative link in a tracked .md file resolves to a real path
-  2. index      memory/README.md lists every memory doc, and only real ones
-  3. keywords   memory/keywords.md routes to every memory doc, and only real ones
-  4. header     every memory doc carries a *keywords:* line near its title
-  5. style      the markdown conventions from memory/dos-and-donts.md
+  1. links      each relative link in a tracked .md file resolves to a real path
+  2. index      memory/README.md lists each memory doc, and only real ones
+  3. keywords   memory/keywords.md routes to each memory doc, and only real ones
+  4. header     each memory doc has a *keywords:* line near its title
+  5. style      the Markdown rules from memory/dos-and-donts.md
 
-Structural problems (1-4) are errors and fail the run.
-Style problems (5) are warnings unless --strict is passed.
+Structural problems (1-4) are errors, and they make the run fail.
+Style problems (5) are warnings, unless you add --strict.
 
---style-exempt drops a path from check 5 alone; checks 1-4 still run everywhere.
+--style-exempt removes a path from check 5 only; checks 1-4 still run on all files.
 
-Standard library only, by the rule in memory/automation-scripts.md, and written
-to the Python rules in memory/coding-guidelines.md, which is what
+The script uses only the standard library, by the rule in
+memory/automation-scripts.md. It follows the Python rules in
+memory/coding-guidelines.md, which
 `ruff check --config memory/scripts/ruff.toml memory/scripts/` enforces.
 
-Run it from the repository root:
+Run it from the root of the repository:
 
     python memory/scripts/verify_memory.py
-    python memory/scripts/verify_memory.py --strict   # style problems fail too
-    python memory/scripts/verify_memory.py --quiet    # errors only, no summary
-    python memory/scripts/verify_memory.py --fix      # reflow one-sentence-per-line violations, then exit
+    python memory/scripts/verify_memory.py --strict   # style problems also fail
+    python memory/scripts/verify_memory.py --quiet    # only errors, no summary
+    python memory/scripts/verify_memory.py --fix      # split lines with more than one sentence, then exit
     python memory/scripts/verify_memory.py --strict --style-exempt 'docs/*'
 """
 
@@ -38,7 +39,7 @@ from re import IGNORECASE, MULTILINE, Match
 from re import compile as re_compile
 from sys import stderr
 
-# `compile` is aliased above because it shadows a builtin.
+# `compile` has an alias above, because a builtin has the same name.
 
 ENCODING = "utf-8"
 NEWLINE = "\n"
@@ -51,21 +52,21 @@ KEYWORDS_FILENAME = "keywords.md"
 MEMORY_INDEX = f"{MEMORY_DIR}{POSIX_SEP}{INDEX_FILENAME}"
 KEYWORD_INDEX = f"{MEMORY_DIR}{POSIX_SEP}{KEYWORDS_FILENAME}"
 
-# Directories that hold markdown which is not part of the knowledge base proper.
-# Archived changelogs are indexed as a group rather than file by file.
+# Directories with Markdown files that are not part of the knowledge base itself.
+# The index lists the archived changelogs as one group, not file by file.
 UNINDEXED_DIRS = {"changelog-archive", "scripts", "experiments"}
 SKIP_TREE = {".git", "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
-# Virtualenvs are named freely -- venv, .venv, .venv312, venv-3.12 -- so they are
-# matched by prefix rather than listed. Walking into one turns every installed
-# package's bundled README into a knowledge-base document to check.
+# Virtualenvs can have any name (venv, .venv, .venv312, venv-3.12), so the
+# script finds them by prefix and does not list them. If it walked into one, it
+# would check the README of each installed package as a knowledge-base document.
 VENV_PREFIXES = ("venv", ".venv")
 
-# A knowledge-base document sits directly inside memory/, so its path splits
-# into exactly two segments; anything deeper lives in a subdirectory.
+# A knowledge-base document is directly in memory/, so its path has exactly two
+# segments; a deeper path is in a subdirectory.
 MEMORY_DOC_DEPTH = 2
-# How far into a document to look for its *keywords:* line.
+# The number of lines at the start of a document that can hold its *keywords:* line.
 KEYWORDS_HEADER_LINES = 8
-# Blank lines allowed between blocks.
+# The number of blank lines that are permitted between blocks.
 MAX_CONSECUTIVE_BLANKS = 1
 
 EXIT_OK = 0
@@ -79,7 +80,7 @@ TABLE_ROW = re_compile(r"^\s*\|")
 SETEXT = re_compile(r"^\s*(=+|-{2,})\s*$")
 INLINE_CODE = re_compile(r"`[^`]*`")
 LEADING_EMPHASIS = re_compile(r"^\s*[*_]{1,2}")
-# A bullet, or an ordinal such as "3.", "2b.", "I1.", "A4." opening a line.
+# A bullet, or an ordinal such as "3.", "2b.", "I1." or "A4.", at the start of a line.
 ORDINAL = re_compile(r"^\s*(?:[-*+]|[A-Za-z]{0,2}\d+[a-z]?\.|\d+\.)\s+")
 ABBREV = re_compile(r"(?:e\.g|i\.e|etc|vs|cf|approx|al|resp|Dr|Mr|Mrs|Ms|No|Fig|Sec|Ch|St|Inc|Ltd|Jr|Sr|a\.m|p\.m)\.$", IGNORECASE)
 SENTENCE_BREAK = re_compile(r"""[.!?]["')\]]?\s+(?=["'(\[]?[A-Z])""")
@@ -87,39 +88,39 @@ KEYWORDS_LINE = re_compile(r"^\*keywords:\*\s+\S.*$", MULTILINE)
 
 
 def blank(match: Match[str]) -> str:
-    """Replace a match with spaces, so later offsets still line up with the source."""
+    """Replace a match with spaces, so that later offsets still agree with the source."""
     return " " * len(match.group(0))
 
 
 class Report:
-    """Collects the problems every check finds, and the checks that passed."""
+    """Collect the problems that the checks find, and the checks that passed."""
 
     def __init__(self) -> None:
-        """Start with nothing recorded."""
+        """Start with no records."""
         self.errors: list[str] = []
         self.warnings: list[str] = []
         self.passed: list[str] = []
 
     def error(self, where: str, message: str) -> None:
-        """Record a structural problem, which fails the run."""
+        """Record a structural problem, which makes the run fail."""
         self.errors.append(f"{where}: {message}")
 
     def warn(self, where: str, message: str) -> None:
-        """Record a style problem, which fails the run only under --strict."""
+        """Record a style problem, which makes the run fail only with --strict."""
         self.warnings.append(f"{where}: {message}")
 
     def ok(self, message: str) -> None:
-        """Record a check that passed, for the closing summary."""
+        """Record a check that passed, for the summary at the end."""
         self.passed.append(message)
 
 
 def skipped(name: str) -> bool:
-    """Whether a directory sits outside the knowledge base and must not be walked."""
+    """Return True if a directory is outside the knowledge base, so that the walk skips it."""
     return name in SKIP_TREE or name.startswith(VENV_PREFIXES)
 
 
 def markdown_files(root: Path) -> list[str]:
-    """Every markdown file in the tree, as paths relative to root, with / separators."""
+    """Return each Markdown file in the tree, as a path relative to root, with / separators."""
     found: list[str] = []
     for dirpath, dirnames, filenames in walk(root):
         dirnames[:] = [name for name in dirnames if not skipped(name)]
@@ -135,7 +136,7 @@ def memory_docs(root: Path) -> list[str]:
         if parts[0] != MEMORY_DIR:
             continue
         if parts[-1] == INDEX_FILENAME and len(parts) == MEMORY_DOC_DEPTH:
-            continue  # the index does not index itself
+            continue  # the index does not list itself
         if len(parts) > MEMORY_DOC_DEPTH and parts[1] in UNINDEXED_DIRS:
             continue
         docs.append(rel)
@@ -143,12 +144,12 @@ def memory_docs(root: Path) -> list[str]:
 
 
 def read(root: Path, rel: str) -> str:
-    """Return the full text of one file, addressed relative to the repository root."""
+    """Return the full text of one file, from its path relative to the root of the repository."""
     return (root / rel).read_text(encoding=ENCODING)
 
 
 def check_links(root: Path, report: Report) -> None:
-    """Every relative link in a markdown file points at something that exists."""
+    """Check that each relative link in a Markdown file points to something that exists."""
     checked = 0
     for rel in markdown_files(root):
         text = read(root, rel)
@@ -156,7 +157,7 @@ def check_links(root: Path, report: Report) -> None:
         for match in LINK.finditer(text):
             target = match.group(1)
             if EXTERNAL_SCHEME.match(target) or target.startswith("#"):
-                continue  # a same-file anchor is not a file path -- nothing to resolve.
+                continue  # an anchor in the same file is not a file path, so there is nothing to resolve.
             checked += 1
             if not (base / target).exists():
                 line = text.count(NEWLINE, 0, match.start()) + 1
@@ -166,10 +167,10 @@ def check_links(root: Path, report: Report) -> None:
 
 def linked_docs(root: Path, index_rel: str) -> set[str]:
     """Return the documents that an index file links to, as repository-relative paths."""
-    # normpath, not a Path method, because a lexical ".." collapse is needed
-    # without touching the filesystem -- pathlib deliberately has no such
-    # method -- and its native-separator output still needs the sep -> POSIX_SEP
-    # swap below so this matches markdown_files()'s always-posix strings.
+    # This uses normpath, not a Path method, because the ".." parts must collapse
+    # without access to the file system, and pathlib has no method for that. The
+    # output of normpath uses the native separator, so the code below replaces sep
+    # with POSIX_SEP, to agree with the POSIX strings of markdown_files().
     base = Path(index_rel).parent
     linked: set[str] = set()
     for match in LINK.finditer(read(root, index_rel)):
@@ -181,7 +182,7 @@ def linked_docs(root: Path, index_rel: str) -> set[str]:
 
 
 def check_index(root: Path, index_rel: str, report: Report) -> None:
-    """Every memory document is reachable from this index."""
+    """Check that this index links to each memory document."""
     if not (root / index_rel).exists():
         report.error(index_rel, "index file is missing")
         return
@@ -195,7 +196,7 @@ def check_index(root: Path, index_rel: str, report: Report) -> None:
 
 
 def check_keywords_header(root: Path, report: Report) -> None:
-    """Every memory document carries a *keywords:* line near its title."""
+    """Check that each memory document has a *keywords:* line near its title."""
     missing = 0
     for rel in memory_docs(root):
         head = NEWLINE.join(read(root, rel).splitlines()[:KEYWORDS_HEADER_LINES])
@@ -207,12 +208,12 @@ def check_keywords_header(root: Path, report: Report) -> None:
 
 
 def sentence_breaks(line: str) -> list[int]:
-    """Column offsets where a second sentence starts on the same line."""
+    """Return the column offsets where a second sentence starts on the same line."""
     stripped = line.strip()
     if not stripped or stripped.startswith(("#", ">")) or TABLE_ROW.match(line):
         return []
-    # Blank out inline code, leading emphasis, and list or ordinal markers, so
-    # that neither their punctuation nor "1." is read as the end of a sentence.
+    # Replace inline code, leading emphasis, and list or ordinal markers with
+    # spaces, so that their punctuation and "1." do not look like a sentence end.
     body = INLINE_CODE.sub(blank, line)
     body = LEADING_EMPHASIS.sub(blank, body)
     body = ORDINAL.sub(blank, body)
@@ -220,11 +221,11 @@ def sentence_breaks(line: str) -> list[int]:
 
 
 def fix_sentence_breaks(root: Path, report: Report, exempt: list[str]) -> None:
-    """Split every flagged line at each `sentence_breaks` offset, in place, `exempt` paths aside.
+    """Split each reported line at each `sentence_breaks` offset, in place, except in `exempt` paths.
 
-    Reuses the exact same detection `check_style` warns with, so a fixed file is
-    guaranteed to report zero "two sentences on one line" warnings afterward.
-    Never touches fenced code blocks or `exempt` paths, for the same reason `check_style` skips them.
+    It uses the same detection as the warnings of `check_style`, so a fixed file
+    gives no "two sentences on one line" warnings after the fix.
+    It does not change fenced code blocks or `exempt` paths, for the same reason as `check_style`.
     """
     fixed_files = 0
     fixed_lines = 0
@@ -247,11 +248,11 @@ def fix_sentence_breaks(root: Path, report: Report, exempt: list[str]) -> None:
                 continue
             changed = True
             fixed_lines += 1
-            # Each offset lands right after the sentence-ending punctuation, before
-            # any closing quote/paren and the whitespace run that follows -- so the
-            # first piece is already clean (and keeps its original leading
-            # indentation, e.g. a nested list's), but every later piece needs both
-            # ends stripped of what the offset left behind.
+            # Each offset is directly after the punctuation that ends a sentence, and
+            # before a closing quote or parenthesis and the spaces that follow. So the
+            # first piece is already clean, and it keeps its original indentation (for
+            # example, the indentation of a nested list). Each later piece needs the
+            # extra characters removed from both ends.
             start = 0
             for index, offset in enumerate(breaks):
                 piece = line[start:offset]
@@ -265,7 +266,7 @@ def fix_sentence_breaks(root: Path, report: Report, exempt: list[str]) -> None:
 
 
 def check_style(root: Path, report: Report, exempt: list[str]) -> None:
-    """Check the markdown conventions that a config-driven linter cannot express, `exempt` paths aside."""
+    """Check the Markdown rules that a linter with a config file cannot express, except in `exempt` paths."""
     checked = 0
     exempted = 0
     for rel in markdown_files(root):
@@ -315,11 +316,11 @@ def check_style(root: Path, report: Report, exempt: list[str]) -> None:
 def main() -> int:
     """Parse the arguments, run every check, print the report, and return an exit code."""
     parser = ArgumentParser(description="Verify the knowledge base and the markdown house rules.")
-    parser.add_argument("--root", default=".", help="repository root (default: .)")
-    parser.add_argument("--strict", action="store_true", help="style problems fail the run")
-    parser.add_argument("--style-exempt", action="append", default=[], metavar="GLOB", help="path glob exempt from the style check only; repeatable")
-    parser.add_argument("--quiet", action="store_true", help="print problems only")
-    parser.add_argument("--fix", action="store_true", help="reflow one-sentence-per-line violations in place, then exit")
+    parser.add_argument("--root", default=".", help="the root of the repository (default: .)")
+    parser.add_argument("--strict", action="store_true", help="style problems also make the run fail")
+    parser.add_argument("--style-exempt", action="append", default=[], metavar="GLOB", help="a path glob that only the style check skips; you can repeat it")
+    parser.add_argument("--quiet", action="store_true", help="print only the problems")
+    parser.add_argument("--fix", action="store_true", help="split lines with more than one sentence, in place, then exit")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()

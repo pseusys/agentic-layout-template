@@ -2,59 +2,61 @@
 
 *keywords:* automation, scripts, verify_memory, repetitive, tooling, helper script
 
-Recurring chores live in [`scripts/`](scripts/) as small Python programs, not in an agent's short-term memory.
+Repeated tasks are small Python programs in [`scripts/`](scripts/), not instructions that one agent remembers for a short time.
 
 <!--
   WHY THIS FILE EXISTS:
-  an agent that does a five-step chore by hand does it slightly differently every time, and every difference is a chance to get it wrong.
-  Worse, the reasoning behind the steps is thrown away at the end of the session, so the next agent reconstructs it from nothing.
-  A script is the cheapest durable form of a procedure: it is executable, it is diffable, and it fails loudly when the project moves underneath it.
+  an agent that does a task with five steps by hand does it a little differently each time, and each difference can cause an error.
+  Also, the reasons for the steps are lost at the end of the session, so the next agent must find them again from nothing.
+  A script is the cheapest permanent form of a procedure.
+  You can run it, you can compare its versions, and it fails clearly when the project changes under it.
 -->
 
 ## The rule
 
-**The second time you are about to do the same multi-step chore by hand, write a script instead.**
-Not the first — you do not yet know which parts are stable.
+**The second time that you are about to do the same task with many steps by hand, write a script instead.**
+Do not write it the first time, because you do not know yet which parts stay the same.
 
-Check [`scripts/`](scripts/) first; the chore may already be there.
+Look in [`scripts/`](scripts/) first, because the script possibly exists already.
 
-## What belongs in `scripts/`
+## What goes in `scripts/`
 
-Chores that are **repetitive, mechanical, and verifiable**:
+Tasks that are **repeated, mechanical, and possible to verify**:
 
-- checks that answer yes or no about the repo's own state (links, indexes, generated files being current)
-- data or artifact regeneration with a fixed set of steps
-- summaries and reports that are assembled the same way every time
-- setup and teardown sequences that are easy to get subtly wrong
-- deploying a binary or pulling remote logs
+- checks that answer yes or no about the state of the repository (links, indexes, generated files that are up to date)
+- data or artifact generation with a fixed set of steps
+- summaries and reports that are made in the same way each time
+- setup and teardown sequences in which a small error is easy
+- the deployment of a binary, or the download of remote logs
 
-Not here: anything needing judgment, anything run once, and anything belonging to the project itself rather than to working on it.
+These do not go here: tasks that need judgment, and tasks that run once.
+Also, code that belongs to the project itself, and not to the work on it, does not go here.
 
-## The rules those scripts follow
+## The rules for these scripts
 
-**Python 3, standard library only.**
-A script needing a dependency will not run on a fresh clone.
-If a task genuinely needs one, it belongs in the project's own code with the project's own dependencies.
+**Python 3, and only the standard library.**
+A script that needs a dependency does not run on a new clone.
+If a task needs a dependency, it belongs in the code of the project, with the dependencies of the project.
 
-**One job per script, named for the job.**
+**One job for each script, with the job as its name.**
 `verify_memory.py`, not `utils.py`.
 
-**A module docstring saying what it does, how to run it, and from where.**
-That is the documentation; do not write a second copy elsewhere.
+**A module docstring that says what the script does, how to run it, and from which directory.**
+That is the documentation; do not write a second copy in another place.
 
 **Read-only by default.**
-One that modifies files says so in its name, or requires a flag.
+A script that changes files says so in its name, or it needs a flag for it.
 
-**Exit non-zero on failure**, so it works in a hook or in CI.
+**Exit with a status that is not zero when it fails**, so that it works in a hook or in CI.
 
 **Report what passed, not only what failed.**
-A silent success is indistinguishable from a script that did nothing.
+If a script prints nothing when it succeeds, nobody can tell it from a script that did nothing.
 
-**Deleted when the chore stops existing.**
-An unused script rots faster than an unread document: it fails by giving a confident wrong answer.
+**Delete a script when its task does not exist any more.**
+An unused script becomes wrong faster than an unread document, and it fails with a wrong answer that looks correct.
 
-**Linted like everything else.**
-[`scripts/ruff.toml`](scripts/ruff.toml) governs this directory, selecting the Python rules from [`coding-guidelines.md`](coding-guidelines.md):
+**Lint the scripts like all other code.**
+[`scripts/ruff.toml`](scripts/ruff.toml) applies to this directory, with the Python rules from [`coding-guidelines.md`](coding-guidelines.md):
 
 ```bash
 ruff check --config memory/scripts/ruff.toml memory/scripts/
@@ -65,7 +67,7 @@ ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 
 | Script | What it does |
 | --- | --- |
-| [`scripts/verify_memory.py`](scripts/verify_memory.py) | Checks that internal links resolve, that the two indexes match the files on disk, and that the markdown house rules hold. Run it before committing a documentation change. |
-| [`scripts/ruff.toml`](scripts/ruff.toml) | Not a script: the lint config for this directory, and the worked example behind `coding-guidelines.md`. |
+| [`scripts/verify_memory.py`](scripts/verify_memory.py) | Checks that the internal links resolve, that the two indexes agree with the files on disk, and that the Markdown house rules are obeyed. Run it before you commit a documentation change. |
+| [`scripts/ruff.toml`](scripts/ruff.toml) | Not a script: the lint config for this directory, and the worked example for `coding-guidelines.md`. |
 
-<!-- PLACEHOLDER: add one row per script, in the same commit that adds the script. -->
+<!-- PLACEHOLDER: add one row for each script, in the same commit that adds the script. -->

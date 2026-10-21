@@ -1,12 +1,12 @@
 name: Lint
 
-# Least privilege by default. Add a scope only when a step actually needs it.
+# The smallest permissions by default. Add a scope only when a step needs it.
 permissions:
   contents: read
 
-# No branch filter: this runs on every branch, so a problem is found on the
-# commit that caused it rather than at merge time. Scope by `paths` instead,
-# so the workflow only runs on changes it could actually fail on.
+# No branch filter: this runs on every branch, so a problem shows on the commit
+# that caused it, and not at merge time. Limit the runs with `paths` instead, so
+# that the workflow runs only on changes that can make it fail.
 on:
   push:
     paths:
@@ -23,9 +23,9 @@ on:
       - '**.json'
       - '**.jsonc'
 
-# PLACEHOLDER: replace `main` below with this repository's default branch.
-# Runs on the default branch are left alone; a push to any other branch
-# supersedes the run before it, because only the latest commit matters there.
+# PLACEHOLDER: replace `main` below with the default branch of this repository.
+# Runs on the default branch are not cancelled. A push to another branch
+# replaces the run before it, because only the latest commit is important there.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -39,14 +39,14 @@ jobs:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
 
-      # Also runs shellcheck over every `run:` block, which is why a `run:`
-      # longer than a command belongs in .github/scripts/ instead.
+      # It also runs shellcheck on each `run:` block, so a `run:` block that is
+      # longer than one command belongs in .github/scripts/.
       - name: Lint workflows 🧪
         uses: raven-actions/actionlint@v2
 
       # yamllint checks the syntax and layout of every YAML file; actionlint
-      # above checks what the workflows mean. .yamllint.yaml keeps the two
-      # from clashing.
+      # above checks what the workflows mean. .yamllint.yaml prevents conflicts
+      # between the two.
       - name: Lint YAML 🧾
         shell: bash
         run: pipx run yamllint --strict .
@@ -77,13 +77,13 @@ jobs:
         with:
           args: 'format --check --config memory/scripts/ruff.toml memory/scripts'
 
-      # Links resolve, both indexes match the files on disk, and the markdown
-      # house rules hold. `--strict` fails on style warnings too; a legacy path
-      # gets `--style-exempt '<glob>'` here rather than a dropped flag.
+      # The links resolve, both indexes agree with the files on disk, and the
+      # Markdown house rules are obeyed. `--strict` also fails on style warnings.
+      # For an old path, add `--style-exempt '<glob>'` here; do not remove the flag.
       - name: Verify the knowledge base 🧠
         shell: bash
         run: python memory/scripts/verify_memory.py --strict
 
-# PLACEHOLDER: add a job per language this project uses, following the linter
-# table in memory/coding-guidelines.md. Give each its own `paths` scope, so a
-# Python change does not wait on a Rust toolchain it cannot affect.
+# PLACEHOLDER: add a job for each language of this project, from the linter
+# table in memory/coding-guidelines.md. Give each job its own `paths` scope, so
+# that a Python change does not wait for a Rust tool set that it cannot affect.

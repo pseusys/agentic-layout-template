@@ -1,22 +1,22 @@
 # actionlint configuration.
 # Docs: https://github.com/rhysd/actionlint/blob/main/docs/config.md
 #
-# The file is optional and actionlint works without it, so everything below has
-# a real effect — see "No config for a language nobody writes" in
+# The file is optional, and actionlint works without it, so each setting below
+# has a real effect — see "No config for a language nobody writes" in
 # memory/coding-guidelines.md.
 
-# Configuration variables this repository may reference as `vars.*`.
-# An empty list is not the same as omitting the key: omitting it disables the
-# check entirely, while an empty list makes any `vars.X` an error until it is
-# declared here, so a typo cannot silently expand to an empty string.
+# The configuration variables that this repository can use as `vars.*`.
+# An empty list is not the same as no key. Without the key, there is no check.
+# With an empty list, each `vars.X` is an error until you declare it here, so a
+# typing error cannot become an empty string without a message.
 config-variables: []
 
-# Extension points, left out because nothing needs them yet:
+# Extension points, not used because nothing needs them yet:
 #
 # self-hosted-runner:
-#   labels: [my-runner]      # declare a label here before using it in `runs-on`
+#   labels: [my-runner]      # declare a label here before you use it in `runs-on`
 #
 # paths:
 #   .github/workflows/**/*.yaml:
 #     ignore:
-#       - 'regex matching the error to suppress, with the reason beside it'
+#       - 'a regex for the error to suppress, with the reason next to it'

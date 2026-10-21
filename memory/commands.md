@@ -2,27 +2,27 @@
 
 *keywords:* commands, invocation, flags, entrypoint, rebuild, test command
 
-Every routine invocation, with the flags actually used.
-[`../README.md`](../README.md) carries the short list for humans; this is the full reference agents copy from.
+This file holds each routine command, with the flags that people use.
+[`../README.md`](../README.md) has the short list for people; this file is the full reference that agents copy from.
 
 <!--
   WHY THIS FILE EXISTS:
-  agents copy commands verbatim, so a flag that is wrong here is wrong in every future session.
-  It lives in `memory/` rather than in `AGENTS.md` because it is depth, and because it changes on a different schedule than the orientation around it.
+  agents copy commands exactly, so a wrong flag here is wrong in every later session.
+  It is in `memory/` and not in `AGENTS.md`, because it is a detail, and because it changes at a different time than the orientation.
   RULES:
-    - Group in pipeline order, not alphabetically.
-      Someone looking for a command usually knows which stage they are in.
-    - Every command must run as written, from the repository root.
-      Test them; a command reference nobody has run is a list of guesses.
-    - One trailing comment per line saying what it PRODUCES, not what it is called.
-    - Include the environment prelude as the first block, because everything else assumes it.
+    - Sort the commands in the order of the pipeline, not in the order of the alphabet.
+      A person who looks for a command usually knows the stage.
+    - Each command must run as written, from the root of the repository.
+      Test them: a command reference that nobody ran is a list of guesses.
+    - Write one comment at the end of each line that says what the command PRODUCES, not what its name is.
+    - Put the environment prelude in the first block, because all other commands need it.
 -->
 
 ## Prelude
 
 <!--
-  PLACEHOLDER: the activation and environment loading that every other command assumes.
-  WHY IT GOES FIRST: every failure here happens on the first command and looks like a broken pipeline rather than a broken shell.
+  PLACEHOLDER: the activation and the environment setup that all other commands need.
+  WHY IT GOES FIRST: each failure here occurs at the first command, and it looks like a broken pipeline, not like a broken shell.
 -->
 
 ```bash
@@ -32,8 +32,8 @@ Every routine invocation, with the flags actually used.
 ## \<Pipeline stage\>
 
 <!--
-  PLACEHOLDER: one section per stage, in execution order.
-  Name the sections after the stage, so the table of contents reads as the pipeline.
+  PLACEHOLDER: one section for each stage, in the order in which the stages run.
+  Give each section the name of its stage, so that the table of contents reads as the pipeline.
 -->
 
 ```bash
@@ -43,46 +43,47 @@ Every routine invocation, with the flags actually used.
 ## Checks
 
 <!--
-  PLACEHOLDER: the cheap check and the full one, in that order.
-  MUST INCLUDE the cheapest correctness check that runs in seconds — a parse, a typecheck, a lint — because the point of it is that it is cheap enough to run every time.
-  Say explicitly whether the test suite runs in CI or only by hand.
+  PLACEHOLDER: the fast check and the full check, in this order.
+  MUST INCLUDE the fastest correctness check that runs in seconds: a parse, a type check or a lint.
+  It is fast enough to run each time.
+  Say clearly if the test suite runs in CI or only by hand.
 -->
 
 ```bash
-<cheap-check>                          # runs in seconds, run it after every edit
-<full-test-suite>                      # run before committing
+<cheap-check>                          # runs in seconds; run it after each edit
+<full-test-suite>                      # run it before you commit
 python memory/scripts/verify_memory.py # docs: links, indexes, markdown rules
 ```
 
-## Linting
+## Lint
 
 <!--
-  PLACEHOLDER: one line per language the project uses, matching the linter table in `coding-guidelines.md`.
-  Adding a language means adding it in both places; a linter that is configured but never invoked enforces nothing.
+  PLACEHOLDER: one line for each language of the project, in agreement with the linter table in `coding-guidelines.md`.
+  A new language needs an entry in both places: a linter that is configured but that nobody runs enforces nothing.
 -->
 
 ```bash
 ruff check --config memory/scripts/ruff.toml memory/scripts/            # the automation scripts here
-ruff format --check --config memory/scripts/ruff.toml memory/scripts/   # their formatting; drop --check to apply it
-actionlint                                                              # workflows, plus shellcheck on run: blocks
+ruff format --check --config memory/scripts/ruff.toml memory/scripts/   # their format; remove --check to apply it
+actionlint                                                              # workflows, and shellcheck on run: blocks
 yamllint --strict .                                                     # every YAML file: syntax and layout
 npx @prantlf/jsonlint@16                                                # every JSON file: syntax, comments, duplicate keys
 npx markdownlint-cli2 "**/*.md"                                         # markdown, if Node is available
-<project-linters>                                                       # one line per language in use
+<project-linters>                                                       # one line for each language in use
 ```
 
 ## Commands whose output is easy to misread
 
 <!--
-  PLACEHOLDER: the ones that need a warning, not just a listing.
-  WHAT: the command, then one line on the specific misreading it invites.
-  WHY: a command that reports something plausible and wrong costs more than a command that fails.
-  DELETE THIS SECTION if no command here has that property, but look first — most projects have one.
+  PLACEHOLDER: the commands that need a warning, not only a place in a list.
+  WHAT: the command, then one line about the specific wrong reading that it causes.
+  WHY: a command that reports something wrong that looks correct costs more than a command that fails.
+  DELETE THIS SECTION if no command here has this property, but look first, because most projects have one.
 -->
 
 ## Platform notes
 
 <!--
-  PLACEHOLDER: prefixes and escapes that are not obvious and are needed every time on this platform.
-  Keep the traps themselves in `gotchas.md`; keep only the working incantation here.
+  PLACEHOLDER: the prefixes and escapes that are not obvious and that this platform needs each time.
+  Keep the problems themselves in `gotchas.md`, and keep only the command that works here.
 -->

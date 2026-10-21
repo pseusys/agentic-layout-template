@@ -2,43 +2,43 @@
 
 *keywords:* keyword index, routing, triggers, when to read, what to read
 
-A lookup from **the words that show up in a request** to **the documents that answer them**.
+This file connects **the words that occur in a request** to **the documents that answer them**.
 
 <!--
   WHY THIS FILE EXISTS:
-  the rest of the layout is careful about writing things down and silent about reading them back.
-  An agent that reads nothing repeats a solved problem; an agent that reads everything burns its context before it starts.
-  This file is the middle: a cheap scan at the top of a task that turns a request into a short reading list.
+  the rest of the layout tells you carefully how to write facts down, but it says nothing about how to read them back.
+  An agent that reads nothing solves a solved problem again; an agent that reads everything fills its context before it starts.
+  This file is the middle way: a fast scan at the start of a task, which changes a request into a short reading list.
 
-  HOW IT DIFFERS FROM `README.md`:
-  the index in `README.md` is keyed by what a file CONTAINS, for someone browsing.
-  This is keyed by what a USER SAYS, for an agent that has just been handed a task and does not yet know what it will need.
-  The same file appears in both, described differently, and that duplication is the point.
+  HOW IT IS DIFFERENT FROM `README.md`:
+  the index in `README.md` is sorted by what a file CONTAINS, for a person who looks around.
+  This file is sorted by what a USER SAYS, for an agent with a new task that does not know yet what it needs.
+  The same file is in both indexes with different descriptions, and that is intentional.
 
-  MAINTENANCE — this is the rule that keeps it alive:
-  every commit that adds, renames or deletes a `memory/` document updates this table in the same commit.
-  A stale trigger is worse than a missing one, because it sends an agent to a file that no longer answers the question.
+  MAINTENANCE — this rule keeps the file useful:
+  each commit that adds, renames or deletes a `memory/` document also updates this table.
+  An out-of-date trigger is worse than a missing one, because it sends an agent to a file that does not answer the question any more.
 -->
 
 ## How to use it
 
-Scan the request for any trigger below, then read what it points to.
-Match generously: triggers are stems and near-synonyms, not exact strings.
-If two rows match, read both; if none do, read nothing extra and proceed.
+Look for the triggers below in the request, then read the documents that they name.
+Accept similar words: a trigger is a word stem or a near synonym, not an exact text.
+If two rows match, read both; if no row matches, read nothing more and continue.
 
 ## How to add a row
 
 <!--
-  RULES FOR GOOD TRIGGERS — these are what make the table get used instead of skipped:
-    - Write the words a USER would say, not the words the file uses about itself.
-      Someone asks to "make it faster", not to "consult the performance log".
-    - Include the failure phrasing, not just the feature name.
-      "it hangs", "wrong number", "can't import" are how problems actually arrive.
-    - Include the synonyms you personally would not have chosen.
-      The trigger has to fire for the phrasing you did not anticipate.
-    - Three to six triggers per document.
-      One is too narrow to fire; a dozen fires on everything and the table stops meaning anything.
-    - Every document in `memory/` appears in at least one row, or it will never be read.
+  RULES FOR GOOD TRIGGERS — these rules make agents use the table and not skip it:
+    - Write the words that a USER would say, not the words that the file uses about itself.
+      Somebody asks to "make it faster", not to "consult the performance log".
+    - Include the words of a failure, not only the name of the feature.
+      In reality, problems come as "it hangs", "wrong number" or "can't import".
+    - Include the synonyms that you would not choose yourself.
+      The trigger must also match the words that you did not expect.
+    - Three to six triggers for each document.
+      One trigger is too narrow to match; twelve triggers match everything, and the table stops to have a meaning.
+    - Each document in `memory/` is in at least one row; if not, nobody will read it.
 -->
 
 | Trigger words | Read |
@@ -56,8 +56,8 @@ If two rows match, read both; if none do, read nothing extra and proceed.
 | what's next, roadmap, open work, what's left, backlog | [`../TODO.md`](../TODO.md) |
 
 <!--
-  PLACEHOLDER: one row per document this project grows.
-  Examples of the SHAPE, for documents that do not exist yet and may never:
+  PLACEHOLDER: one row for each document that this project adds.
+  Examples of the SHAPE, for documents that do not exist yet and possibly never will:
     | schema, column, units, one row is, migration, split, partition | `data-model.md` |
     | what is X set to, threshold, tunable, env var, is that the live value | `parameters.md` |
     | is that number real, accuracy, benchmark, how good is it, can we trust | `interpreting-evaluation.md` |

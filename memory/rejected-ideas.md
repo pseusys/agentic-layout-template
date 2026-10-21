@@ -1,63 +1,63 @@
-# Rejected ideas — do not re-propose without new evidence
+# Rejected ideas — do not propose them again without new evidence
 
 *keywords:* rejected, tried, did not work, negative result, reopen, settled
 
-Decisions to NOT do something, recorded so they are not rediscovered and re-argued from scratch.
-Open questions live in [`../TODO.md`](../TODO.md); this file is for settled ones.
+This file records the decisions NOT to do something, so that nobody finds them again and argues about them again from the start.
+The open questions are in [`../TODO.md`](../TODO.md); this file is for the questions that are settled.
 
-Each entry states what was proposed, what was measured, and what new evidence would be needed to reopen it.
-"Rejected" here means *tried and did not pay*, or *rejected by the owner on design grounds* — not "never tried".
+Each entry says what was proposed, what was measured, and what new evidence is necessary to open the question again.
+"Rejected" here means *tried, and the result was not worth it*, or *rejected by the owner for design reasons*; it does not mean "never tried".
 
 <!--
-  THIS IS THE HIGHEST-LEVERAGE FILE IN THE KNOWLEDGE BASE FOR AGENT WORK.
-  Every capable agent proposes the same short list of plausible improvements.
-  Without this file, each one costs a full investigation to re-reject; with it, the cost is one grep.
+  FOR WORK WITH AGENTS, THIS FILE GIVES THE MOST VALUE IN THE KNOWLEDGE BASE.
+  Every good agent proposes the same short list of likely improvements.
+  Without this file, each rejection again costs a full investigation; with it, it costs one search.
 
-  IT IS ALSO THE HARDEST TO KEEP UP, because writing up something that did not work feels like writing up a failure.
-  It is not.
-  A well-documented negative result is a permanent saving.
+  IT IS ALSO THE MOST DIFFICULT FILE TO MAINTAIN, because a record of something that did not work feels like a record of a failure.
+  It is not a failure.
+  A negative result that has a good record saves time forever.
 
-  START IT EMPTY.
-  The first entry arrives the first time something is tried and dropped, usually within the first month.
+  START WITH AN EMPTY FILE.
+  The first entry comes the first time that somebody tries something and stops it, usually in the first month.
 -->
 
 <!--
   ============================ ENTRY TEMPLATE ============================
 
-  ## <The idea, stated as what it proposed to do> (<YYYY-MM-DD>)
+  ## <The idea, written as what it proposed to do> (<YYYY-MM-DD>)
 
-  *keywords: <symbols, config keys, item ids, the terms someone would use when re-proposing this>*
+  *keywords: <symbols, config keys, item ids, the terms that somebody would use to propose this again>*
 
   **Idea.**
-  What was proposed and the reasoning behind it, stated at its STRONGEST.
-  An idea recorded as a straw man gets re-proposed, because the next person's better version looks new.
+  What was proposed and the reasons for it, in its STRONGEST form.
+  If the record makes the idea look weak, somebody proposes it again, because the better version of the next person looks new.
 
   **What was tried.**
-  The test, the scope, both arms, and the result with its uncertainty.
+  The test, the scope, both groups, and the result with its uncertainty.
   Include the cases where it LOOKED good.
 
   **Why rejected.**
-  One of:
-    - it did not hold up outside the case it was developed on (give both results)
-    - it worked, but the trade-off was not worth it (say who decided, and on what grounds)
-    - it cannot be evaluated with current tooling (say what tooling would be needed)
+  One of these:
+    - it did not work outside the case that it was developed on (give both results)
+    - it worked, but its cost was too high (say who decided, and for which reasons)
+    - the current tools cannot evaluate it (say which tools are necessary)
 
   **What would reopen it.**
-  The concrete new evidence that would justify revisiting — a sample size, a tooling capability, a changed assumption.
-  Without this, entries here read as permanent bans, and good ideas stay dead after the reason for them expires.
+  The specific new evidence that justifies a new look: a sample size, a tool capability, or an assumption that changed.
+  Without this, people read the entries here as permanent bans, and good ideas stay rejected after their reason is gone.
 
   ========================================================================
 
-  TWO KINDS OF ENTRY, BOTH REQUIRED:
+  TWO TYPES OF ENTRY, AND BOTH ARE NECESSARY:
 
-  1. TRIED AND DIDN'T PAY.
-     Record the flattering early result too.
-     The number that looked good in development is exactly what the next proposal will rediscover and get excited about.
+  1. TRIED, AND THE RESULT WAS NOT WORTH IT.
+     Also record the good early result.
+     The next proposal will find exactly the number that looked good during development, and it will be enthusiastic about it.
 
-  2. REJECTED ON DESIGN GROUNDS.
-     The measurement was not in dispute; the trade-off was declined.
-     Say so explicitly, so nobody re-runs the numbers hoping to overturn a decision that numbers cannot overturn.
-     A value judgment is a legitimate rejection and should be labelled as one, not dressed up as a measurement.
+  2. REJECTED FOR DESIGN REASONS.
+     Nobody disagreed with the measurement; the owner did not accept the cost.
+     Say so clearly, so that nobody runs the numbers again to change a decision that numbers cannot change.
+     A decision about values is a correct reason for a rejection, and the entry must call it a decision about values, not a measurement.
 -->
 
 <!-- PLACEHOLDER: the first rejected idea goes here. -->
