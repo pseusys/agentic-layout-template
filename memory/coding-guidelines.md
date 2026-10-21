@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -306,6 +306,38 @@ A project with both languages uses the C++ config with the two C additions: `-cl
   `readability-magic-numbers` stays on, because it enforces "named constants".
 - **Tests run with `meson test -C build`.**
 - **Test builds use the address and undefined-behaviour sanitizers**: `meson setup build-test -Db_sanitize=address,undefined`, then `meson test -C build-test`.
+
+## Assembly (NASM)
+
+<!-- DELETE THIS SECTION if the project has no assembly. -->
+
+Assembly is written for NASM and built by Meson, which supports NASM as a language.
+The project adds the warnings, because `warning_level` does not reach NASM; `werror=true` already gives `-Werror`:
+
+```meson
+project('name', 'c', 'nasm', default_options : ['warning_level=everything', 'werror=true'])
+add_project_arguments('-w+all', '-w-reloc', language : 'nasm')
+```
+
+A flat binary, such as a boot sector, is a `custom_target` that calls NASM itself:
+
+```meson
+nasm = find_program('nasm')
+custom_target('loader', input : 'src/loader.asm', output : 'loader.bin', command : [nasm, '-f', 'bin', '-w+all', '-w-reloc', '-Werror', '@INPUT@', '-o', '@OUTPUT@'], build_by_default : true)
+```
+
+- **NASM syntax, in `.asm` files.**
+- **All warnings are errors, except the `reloc` group** (`-w+all -w-reloc`).
+  The `reloc` warnings report a normal call from one object file to another, so they are for diagnosis only.
+- **Every ELF object ends with `section .note.GNU-stack noalloc noexec nowrite progbits`.**
+  Without it, the linker gives the program an executable stack, and it only warns, so the build does not fail.
+- **A file starts with `[bits N]`, then its `global` and `extern` lines.**
+- **Lowercase mnemonics and registers, `0x` for hexadecimal, `UPPER_SNAKE` for `equ` constants, and a dot for a local label** (`.loop`).
+- **Every global function has a comment that names its calling convention and the registers that it keeps.**
+- **A comment longer than one line goes on full lines above the instruction.**
+  `nasmfmt` moves a continuation comment to column 0, so it cannot stay in the comment column.
+- **Formatted with `nasmfmt -ii 4 -ci 40`** (`go install github.com/yamnikov-oleg/nasmfmt@latest`).
+  It has no check mode, so CI runs it and then `git diff --exit-code`; it does not change the machine code.
 
 ## Java
 
@@ -626,6 +658,48 @@ ignored:
 - **Linted with `markdownlint` and `verify_memory.py`.**
   The full rule set and the reasoning behind it are in [`dos-and-donts.md`](dos-and-donts.md).
 
+## LaTeX
+
+<!-- DELETE THIS SECTION if the project has no LaTeX. -->
+
+A document has this layout:
+
+```text
+main.tex           \documentclass, \usepackage{<name>}, and the chapters in order
+<name>.sty         the packages and the macros (\ProvidesPackage, \RequirePackage)
+chapters/*.tex     one chapter per file, added with \include
+figures.tex        the figures and tables, each as a macro that a chapter calls
+images/            the raster images, found through \graphicspath
+references.bib     the bibliography, for biblatex and biber
+```
+
+There is no LaTeX here yet, so there is no `.latexindent.yaml` either — see *No config for a language nobody writes* below.
+When the first document is added, create it at the root of that document:
+
+```yaml
+defaultIndent: "\t"
+noAdditionalIndent:
+  document: 0
+  item: 1
+```
+
+- **Packages and macros go in a `.sty` package**, not in the root file.
+- **A figure or a table is a macro in `figures.tex`**, and a chapter places it by name.
+  A drawing is TikZ where possible.
+- **The bibliography is a `.bib` file, with biblatex and biber**; `latexmk` runs biber when it is necessary.
+- **A label has a type prefix and a kebab-case name**: `chap:introduction`, `sec:method-steps`, `fig:pipeline`, `tab:results`.
+- **Every file starts with `% !TeX spellcheck = <language>`**, so that the editor checks each file in its own language.
+- **One sentence per line**, as in Markdown.
+  No tool enforces this: the sentence mode of `latexindent` splits `А.1` after the dot and changes the output.
+- **Indented with tabs by `latexindent`**: `latexindent -k -l -s <file>` checks, and `latexindent -w -l -s -c=<folder> <file>` fixes and puts its backup in `<folder>`.
+  It reads `.latexindent.yaml` only from the directory where it runs, so run it from the document root.
+  The config indents the body of `document`, keeps the lines of an `\item` at the level of the `\item`, and aligns table columns at `&`.
+- **Linted with `chktex -q -I0 -n1 -n8 -n24 -n44 <files>`.**
+  `-I0` stops it from checking an included file twice.
+  Warning 1 (a command that ends with a space) and warning 8 (dash length) misread normal text, warning 24 (a space before `\label`) is harmless after `\section` and `\caption`, and warning 44 asks for the `booktabs` package.
+- **Built with `latexmk -pdf main.tex`**, and in CI inside a TeX Live container.
+  The PDF is a build artifact, and `.gitignore` excludes it with the other build files.
+
 ## YAML and JSON
 
 YAML and JSON here are configuration: the CI workflows and the linter configs.
@@ -692,9 +766,11 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 | Kotlin | `ktlint`, `detekt` | `.editorconfig`, `detekt.yml`, created with the first file | `ktlint` and `detekt --config detekt.yml --build-upon-default-config` (or the Gradle task `detektMain`) | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C# | CSharpier, .NET analyzers | `.csharpierrc.json`, `Directory.Build.props`, `.editorconfig`, created with the first file | `dotnet csharpier check .` and `dotnet build` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C/C++ | `clang-format`, `clang-tidy` | `.clang-format`, `.clang-tidy`, created with the first file | `ninja -C build clang-format-check` and `ninja -C build clang-tidy` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| Assembly (NASM) | `nasm -w+all -w-reloc -Werror`, `nasmfmt` | `meson.build` | `nasmfmt -ii 4 -ci 40 $(git ls-files '*.asm')` then `git diff --exit-code` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Java | Spotless (Eclipse formatter), Error Prone, `javac -Xlint:all` | `build.gradle.kts`, `eclipse-formatter.xml`, created with the first file | `gradle spotlessCheck` and `gradle compileJava` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Go | `gofmt`, `staticcheck` | — | `test -z "$(gofmt -l .)"` and `staticcheck ./...` | <!-- PLACEHOLDER --> |
 | GLSL | `glslangValidator`, `clang-format` | `.clang-format`, shared with C/C++ | `glslangValidator <file>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| LaTeX | `chktex`, `latexindent` | `.latexindent.yaml`, created with the first document | `chktex -q -I0 -n1 -n8 -n24 -n44 <files>` and `latexindent -k -l -s <files>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | VHDL | GHDL | — | `ghdl -a --std=08 <file>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` | not yet enforced — no scripts here yet |
 | Makefile | `checkmake` | `checkmake.ini`, auto-discovered | `checkmake Makefile` | not yet enforced — no Makefile here yet |
@@ -712,7 +788,7 @@ When several projects use the same language, keep one config for all of them: in
 The other projects reference it, so that a change is made in one place.
 
 - `ruff`, Prettier, `rustfmt`, `clang-format`, `clang-tidy`, `ktlint`, CSharpier, MSBuild (`Directory.Build.props`), `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory by themselves.
-- `detekt` and `jsonlint` do not: give `detekt` its config with `--config`, and run `jsonlint` from the directory that holds its config.
+- `detekt`, `jsonlint` and `latexindent` do not: give `detekt` its config with `--config`, and run `jsonlint` and `latexindent` from the directory that holds their config.
 - A config in another project needs an explicit reference: `extend = "<path>"` in a `ruff.toml`, `extends` in a `tsconfig.json`, and `include:` in an `analysis_options.yaml`.
 
 ### No config for a language nobody writes
