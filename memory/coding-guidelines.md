@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
 
 How code is written here, per language.
 Workflow rules — what to edit, when to abstract, what to re-run — are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -120,7 +120,9 @@ When the first one is added, create `.prettierrc` at the root of that project co
   "objectWrap": "collapse",
   "bracketSameLine": true,
   "proseWrap": "never",
-  "htmlWhitespaceSensitivity": "strict"
+  "htmlWhitespaceSensitivity": "strict",
+  "quoteProps": "consistent",
+  "arrowParens": "avoid"
 }
 ```
 
@@ -142,6 +144,7 @@ and `.prettierignore` next to it, because Prettier reads that file only from the
   Markdown has its own linters, and `actionlint` lints the CI YAML; no tool checks other YAML or JSON.
 - **Compiler strictness applies on top of formatting**: `strict: true`, plus whichever stricter flags this project turns on.
   Prettier only formats code, so the compiler is the only tool that finds errors in it.
+  `forceConsistentCasingInFileNames` and `isolatedModules` are always on: the first rejects an import that works only on a file system that ignores case, and the second keeps each file compilable on its own, which single-file tools such as `ts-node` need.
   <!-- PLACEHOLDER: name tsconfig.json and any flags turned on beyond `strict`, e.g. `noImplicitOverride`, `noPropertyAccessFromIndexSignature`. -->
 - Test code: <!-- PLACEHOLDER: the test runner this project uses -- Karma+Jasmine, Jest, Vitest -- and where its tests live relative to source. -->
 
@@ -254,6 +257,8 @@ ExtraArgsBefore: ["-Wno-unknown-warning-option"]
 A project with both languages uses the C++ config with the two C additions: `-clang-diagnostic-unused-macros` in `Checks`, and `-Wno-error=unused-macros` in `ExtraArgsBefore`.
 
 - **Built with Meson and Ninja, not CMake.**
+  The exception is a ROS package: the ROS build tools (`catkin`, `ament_cmake`) require CMake.
+  A Qt project also builds with Meson, through its `qt6` module, which runs `moc`, `uic` and `rcc`.
   Use a Meson option instead of a raw compiler flag where one exists: `c_std`, `cpp_std`, `warning_level`, `werror`, `optimization`, `b_sanitize`.
 - **GCC is the default compiler** (`CC=gcc CXX=g++ meson setup build`).
   Clang runs only inside `clang-tidy`.
@@ -300,6 +305,105 @@ A project with both languages uses the C++ config with the two C additions: `-cl
   `modernize-use-auto` is off for the rule about explicit types above.
   `readability-magic-numbers` stays on, because it enforces "named constants".
 - **Tests run with `meson test -C build`.**
+- **Test builds use the address and undefined-behaviour sanitizers**: `meson setup build-test -Db_sanitize=address,undefined`, then `meson test -C build-test`.
+
+## Java
+
+<!-- DELETE THIS SECTION if the project has no Java. -->
+
+There are no Java files here yet, so there is no Spotless or Error Prone setup either — see *No config for a language nobody writes* below.
+When the first one is added, the build gets these files.
+`settings.gradle.kts` lets Gradle download the JDK that the toolchain names, when the machine does not have it:
+
+```kotlin
+plugins {
+	id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+rootProject.name = "sample"
+```
+
+`gradle/libs.versions.toml` holds the versions:
+
+```toml
+[versions]
+errorprone = "2.50.0"
+
+[libraries]
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+
+[plugins]
+spotless = { id = "com.diffplug.spotless", version = "8.10.4" }
+errorprone = { id = "net.ltgt.errorprone", version = "5.1.1" }
+```
+
+`build.gradle.kts` applies the formatter and the analysis:
+
+```kotlin
+import net.ltgt.gradle.errorprone.errorprone
+
+plugins {
+	java
+	alias(libs.plugins.spotless)
+	alias(libs.plugins.errorprone)
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	errorprone(libs.errorprone.core)
+}
+
+tasks.withType<JavaCompile>().configureEach {
+	options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+	options.errorprone.error("WildcardImport")
+}
+
+spotless {
+	java {
+		eclipse().configFile("eclipse-formatter.xml")
+		importOrder()
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+}
+```
+
+and `eclipse-formatter.xml` sets only what differs from the Eclipse defaults:
+
+```xml
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<profiles version="23">
+	<profile kind="CodeFormatterProfile" name="Project" version="23">
+		<setting id="org.eclipse.jdt.core.formatter.lineSplit" value="1000"/>
+		<setting id="org.eclipse.jdt.core.formatter.comment.line_length" value="1000"/>
+		<setting id="org.eclipse.jdt.core.formatter.join_wrapped_lines" value="true"/>
+		<setting id="org.eclipse.jdt.core.formatter.tabulation.char" value="tab"/>
+		<setting id="org.eclipse.jdt.core.formatter.tabulation.size" value="4"/>
+		<setting id="org.eclipse.jdt.core.formatter.indentation.size" value="4"/>
+	</profile>
+</profiles>
+```
+
+- **Built with Gradle, with build scripts in the Kotlin DSL**, which the Kotlin rules above format and lint.
+  Versions go in the version catalog, and a custom task is a class in `buildSrc`, not a block in the build script.
+- **Java 21 (LTS)**, through the toolchain.
+- **Formatted with Spotless and the Eclipse formatter**: `gradle spotlessCheck`, and `gradle spotlessApply` to fix.
+  The Eclipse formatter is the one whose width can be set: it joins a construct into one line when it fits, indents with tabs, removes unused imports and sorts the rest.
+- **Compiled with `-Xlint:all -Werror` and Error Prone**, so that a javac warning or an Error Prone warning fails the build.
+  javac reports its own warnings first; the Error Prone findings appear when those are fixed.
+- **No wildcard imports**, which Error Prone reports as an error (`WildcardImport`).
+- **Explicit types, not `var`.**
+  No tool here enforces this rule.
 
 ## Kotlin
 
@@ -310,6 +414,7 @@ When the first one is added, add this to the `.editorconfig` at the root of that
 
 ```ini
 [*.{kt,kts}]
+indent_style = tab
 ktlint_code_style = intellij_idea
 max_line_length = 1000
 ij_kotlin_allow_trailing_comma = false
@@ -346,6 +451,7 @@ comments:
 - **Do not use `!!`.**
   Use `?:`, `requireNotNull` or `checkNotNull`, which say what failed.
   `UnsafeCallOnNullableType` needs type resolution, so only the Gradle task `detektMain` runs it, not the plain `detekt` command.
+- **Indented with tabs**, as Java.
 - **Constants are `UPPER_SNAKE`, and imports are not wildcards**; ktlint enforces both.
 - **No trailing commas.**
   ktlint removes them, but it joins only function signatures: a call written on many lines stays on many lines.
@@ -434,7 +540,30 @@ dotnet_naming_style.upper_snake.word_separator = _
 <!-- DELETE THIS SECTION if the project has no Go. -->
 
 - **Standard idioms, no house dialect.**
-- **Linted with `staticcheck`.**
+- **Formatted with `gofmt`**, and CI fails when `gofmt -l .` lists a file.
+  `gofmt` has no width setting, so it leaves long lines as written.
+- **Linted with `staticcheck`**, not with `golint`, which is deprecated.
+
+## GLSL
+
+<!-- DELETE THIS SECTION if the project has no shaders. -->
+
+- **A shader lives in its own file, with its stage as the extension** (`.vert`, `.frag`, `.geom`, `.comp`), not in a string literal in other code.
+  `glslangValidator` takes the stage from the extension, and no tool can check a shader inside a string.
+- **The first line is `#version`** (`#version 330 core`, or `#version 300 es` for WebGL 2).
+  Without it, the validator assumes an old version and rejects modern code.
+- **Validated with `glslangValidator <file>`.**
+- **Formatted with `clang-format`, with the C and C++ config.**
+  `clang-format` reads a shader as C-like code, and its output stays valid GLSL.
+
+## VHDL
+
+<!-- DELETE THIS SECTION if the project has no VHDL. -->
+
+- **VHDL-2008, analysed with GHDL**: `ghdl -a --std=08 <file>`.
+  GHDL needs a design unit analysed before the units that use it, so a test bench comes after its design.
+- **A test bench is named `<unit>_test.vhd`.**
+- **A generated netlist is not edited or linted**, like other generated code.
 
 ## Shell
 
@@ -563,7 +692,10 @@ A row is `enforced` only when the config exists *and* CI runs it; anything else 
 | Kotlin | `ktlint`, `detekt` | `.editorconfig`, `detekt.yml`, created with the first file | `ktlint` and `detekt --config detekt.yml --build-upon-default-config` (or the Gradle task `detektMain`) | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C# | CSharpier, .NET analyzers | `.csharpierrc.json`, `Directory.Build.props`, `.editorconfig`, created with the first file | `dotnet csharpier check .` and `dotnet build` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C/C++ | `clang-format`, `clang-tidy` | `.clang-format`, `.clang-tidy`, created with the first file | `ninja -C build clang-format-check` and `ninja -C build clang-tidy` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| Go | `staticcheck` | — | <!-- PLACEHOLDER --> | <!-- PLACEHOLDER --> |
+| Java | Spotless (Eclipse formatter), Error Prone, `javac -Xlint:all` | `build.gradle.kts`, `eclipse-formatter.xml`, created with the first file | `gradle spotlessCheck` and `gradle compileJava` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| Go | `gofmt`, `staticcheck` | — | `test -z "$(gofmt -l .)"` and `staticcheck ./...` | <!-- PLACEHOLDER --> |
+| GLSL | `glslangValidator`, `clang-format` | `.clang-format`, shared with C/C++ | `glslangValidator <file>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| VHDL | GHDL | — | `ghdl -a --std=08 <file>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` | not yet enforced — no scripts here yet |
 | Makefile | `checkmake` | `checkmake.ini`, auto-discovered | `checkmake Makefile` | not yet enforced — no Makefile here yet |
 | Dockerfile | `hadolint` | `.hadolint.yaml` | <!-- PLACEHOLDER --> | not yet enforced — no Dockerfile here yet |
