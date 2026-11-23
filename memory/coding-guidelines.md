@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, hadolint, flutter_lints, dart format, prettier, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yamllint, jsonlint, yaml, json, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yamllint, jsonlint, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
 
 This file says how to write code here, for each language.
 The workflow rules (what to edit, when to make an abstraction, what to run again) are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -53,20 +53,27 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
   Do not start it from a shell, do not execute it again, and do not read its output.
 - **Long lines are better than broken lines**, wherever the linter does not require something else.
   Markdown is the exception, with one sentence per line — see [`dos-and-donts.md`](dos-and-donts.md).
-  Every formatter here has the width 1000: `ruff format`, Prettier, `rustfmt`, `dart format` and `clang-format`.
-  Each one joins a construct into one line when it fits; all except `clang-format` also do this when the construct has a trailing comma.
+  Every formatter here has the width 1000: `ruff format`, `rustfmt`, `dart format`, `clang-format`, `taplo` and `meson format`.
+  Biome has the width 320, because that is its maximum.
+  Each one joins a construct into one line when it fits.
+  `ruff format`, Biome, `rustfmt`, `dart format` and `taplo` also do this when the construct has a trailing comma.
 - **No `TODO`, `FIXME`, `XXX` or `HACK` comments.**
   Open work goes to [`../TODO.md`](../TODO.md), with What / How / Why.
-  Ruff (`FIX`) enforces this for Python; no linter enforces it for the other languages.
+  Ruff (`FIX`) enforces this for Python, detekt (`ForbiddenComment`) for Kotlin, and `golangci-lint` (`godox`) for Go.
+  No linter enforces it for the other languages.
 - **Test code is in its own tree, with the same structure as the source tree.**
   A helper that only tests use is never in the sources that the tests check.
+- **Spelling is checked with `typos` in every file**, also in names, commands and file names.
+  A false finding goes in `_typos.toml` at the root of the repository, which you create with the first false finding.
 - **Do not put generated content into code.**
   Configuration, environment files and fixtures are separate template files, not string literals in a program.
 
 ## Python
 
 - **Concurrency uses `async`, not threads**, unless the work needs a lot of CPU time.
-- **Type hints wherever the language permits them.**
+- **Type hints wherever the language permits them, checked with `mypy --strict`.**
+  The `ANN` rules of ruff check that a hint exists, and mypy checks that it is correct.
+  For the code of the project, put `strict = true` in the `[tool.mypy]` table of `pyproject.toml`.
 - **`from module import name`, not `import module`**, so that a call shows the name and not the path.
   Imports from the standard library follow the same rule, and they also go at the top.
 - **Constants at module level, in `UPPER_SNAKE_CASE`**, above the first function.
@@ -92,7 +99,7 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
   The two configs can be different, and `ruff` for the automation scripts here does not require `ruff` for the project code.
   When the project code also uses `ruff`, keep one config for both — see *Where a linter config lives* below.
   The formatter has no rules of its own, only options.
-  The config sets the width 1000 and turns off the magic trailing comma.
+  The config sets the width 1000 and deactivates the magic trailing comma.
   Then the formatter joins a construct into one line when it fits.
   <!-- PLACEHOLDER: if the project does not use ruff, name its Python linters and configs, and where each config file is.
   For example: `flake8`, `black` and `mypy --strict`. -->
@@ -107,7 +114,7 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
 - **A pub workspace resolves the dependencies once for all member packages.**
   `flutter pub get` or `dart pub get` in one member is enough for the whole workspace.
   <!-- DELETE this bullet if the project is a single package, not a pub workspace. -->
-- **The analyzer checks the types wherever the sound null safety of Dart permits it**; unlike Python, there is no separate type-hint step to turn on.
+- **The analyzer checks the types wherever the sound null safety of Dart permits it**; unlike Python, there is no separate type-hint step to activate.
 - **Test code is in `test/`, with the same structure as `lib/`.**
 - **Linted with `flutter analyze` (packages that import Flutter) or `dart analyze` (packages that do not)**, configured in `analysis_options.yaml`.
   With more than one package, the shared settings are in one `analysis_options.yaml` in their common parent directory.
@@ -119,47 +126,47 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
 
 <!-- DELETE THIS SECTION if the project has no TypeScript or JavaScript. -->
 
-There are no TypeScript or JavaScript files here yet, so there is no Prettier config either — see *No config for a language nobody writes* below.
-When the first one is added, create `.prettierrc` at the root of that project, with this content:
+There are no TypeScript or JavaScript files here yet, so there is no Biome config either — see *No config for a language nobody writes* below.
+When the first one is added, create `biome.jsonc` at the root of that project, with only the changes to the Biome defaults:
 
-```json
+```jsonc
 {
-  "printWidth": 1000,
-  "useTabs": true,
-  "semi": true,
-  "trailingComma": "none",
-  "objectWrap": "collapse",
-  "bracketSameLine": true,
-  "proseWrap": "never",
-  "htmlWhitespaceSensitivity": "strict",
-  "quoteProps": "consistent",
-  "arrowParens": "avoid"
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  // Skip each file that git ignores, for example the build output.
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  // Other linters own these formats: see memory/coding-guidelines.md.
+  "files": { "includes": ["**", "!**/*.json", "!**/*.jsonc", "!**/*.yaml", "!**/*.yml", "!**/*.md"] },
+  // 320 is the maximum width. "never" joins an object or an array into one line when it fits.
+  "formatter": { "lineWidth": 320, "expand": "never" },
+  // Biome always formats this file, and JSON here is indented with spaces.
+  "json": { "formatter": { "indentStyle": "space" } },
+  "javascript": { "formatter": { "trailingCommas": "none", "arrowParentheses": "asNeeded", "bracketSameLine": true } },
+  "linter": { "rules": { "style": { "noMagicNumbers": "error", "useImportsFirst": "error" }, "performance": { "noNamespaceImport": "error" } } }
 }
 ```
 
-Also create `.prettierignore` next to it, because Prettier reads that file only from the directory where it runs:
-
-```text
-*.md
-*.yml
-*.yaml
-*.json
-*.jsonc
-```
-
-- **Formatted with `prettier`**: TypeScript, JavaScript, HTML and CSS.
-  `objectWrap` needs Prettier 3.5 or later.
-- **Prettier does not format Markdown, YAML or JSON.**
-  With `proseWrap: never`, Prettier joins all the lines of a paragraph into one line, and that breaks the rule of one sentence per line.
-  YAML and JSON are configuration, and they keep one style: indentation with spaces.
-  YAML requires spaces, and `useTabs` would put tabs into JSON.
-  Markdown has its own linters, and `actionlint` lints the CI YAML; no tool checks other YAML or JSON.
-- **Compiler strictness applies in addition to the formatter**: `strict: true`, and the stricter flags that this project turns on.
-  Prettier only formats the code, so the compiler is the only tool that finds errors in it.
+- **Formatted and linted with Biome**: TypeScript, JavaScript and CSS.
+  Install it in the project with `npm install --save-dev --save-exact @biomejs/biome`, and keep the version in `$schema` the same as the installed version.
+  `npx biome ci .` checks the format and the lint rules, and `npx biome check --write .` applies the fixes.
+  Biome replaces both Prettier and ESLint — see [`rejected-ideas.md`](rejected-ideas.md).
+- **The config activates three rules for the rules of *Everywhere***.
+  They are `noMagicNumbers` for named constants, `useImportsFirst` for imports at the top, and `noNamespaceImport` for imports of single names.
+  The default rules also forbid unused variables and imports, `==`, `any` and the non-null assertion `!`.
+  No Biome rule forbids `TODO` comments.
+- **Biome cannot do two parts of the house style.**
+  The width is 320, not 1000.
+  A property name has quotes only where it needs them, because Biome cannot quote all the names of an object when one name needs quotes.
+- **HTML is linted, but not formatted.**
+  The HTML formatter of Biome is experimental, and it needs `html.experimentalFullSupportEnabled` and `html.formatter.enabled`.
+- **Biome does not format Markdown, YAML or JSON here**, so `files.includes` excludes them.
+  Its Markdown formatter pads the table columns and writes `_` for emphasis, against the Markdown rules in [`../.markdownlint.jsonc`](../.markdownlint.jsonc).
+  YAML and JSON have their own linters — see *YAML and JSON* below.
+- **Compiler strictness applies in addition to Biome**: `strict: true`, and the stricter flags that this project activates.
+  Biome checks only a few rules that need types, so the compiler is the tool that finds type errors.
   `forceConsistentCasingInFileNames` and `isolatedModules` are always on.
   The first flag rejects an import that works only on a file system that ignores case.
   The second flag keeps each file compilable alone, and tools that compile one file at a time, such as `ts-node`, need this.
-  <!-- PLACEHOLDER: name tsconfig.json and the flags that the project turns on in addition to `strict`, for example `noImplicitOverride` and `noPropertyAccessFromIndexSignature`. -->
+  <!-- PLACEHOLDER: name tsconfig.json and the flags that the project activates in addition to `strict`, for example `noImplicitOverride` and `noPropertyAccessFromIndexSignature`. -->
 - Test code: <!-- PLACEHOLDER: the test runner that this project uses (Karma and Jasmine, Jest, Vitest) and where its tests are, relative to the source. -->
 
 ## Rust
@@ -272,10 +279,18 @@ ExtraArgsBefore: ["-Wno-unknown-warning-option"]
 
 A project with both languages uses the C++ config with the two C additions: `-clang-diagnostic-unused-macros` in `Checks`, and `-Wno-error=unused-macros` in `ExtraArgsBefore`.
 
+Also create `meson.format` next to the root `meson.build`, with this content:
+
+```ini
+max_line_length = 1000
+```
+
 - **Built with Meson and Ninja, not CMake.**
   The exception is a ROS package: the ROS build tools (`catkin`, `ament_cmake`) require CMake.
   A Qt project also builds with Meson, through its `qt6` module, which runs `moc`, `uic` and `rcc`.
   Use a Meson option, not a raw compiler flag, where an option exists: `c_std`, `cpp_std`, `warning_level`, `werror`, `optimization`, `b_sanitize`.
+- **`meson.build` files are formatted with `meson format`**, from Meson 1.5.0, with the options in `meson.format`.
+  `meson format --check-only --recursive --configuration meson.format` checks all of them, and `--inplace` in place of `--check-only` applies the format.
 - **GCC is the default compiler** (`CC=gcc CXX=g++ meson setup build`).
   Clang runs only inside `clang-tidy`.
 - **The default options are `c_std=c2x`, `cpp_std=c++23`, `warning_level=everything`, `werror=true` and `buildtype=debugoptimized`.**
@@ -318,7 +333,7 @@ A project with both languages uses the C++ config with the two C additions: `-cl
   Meson 1.3 does not accept these targets in `meson compile`.
   Meson creates them at setup time, and only when the config file exists, so run `meson setup --reconfigure build` after you add one.
   They check the files that git tracks; list other files to skip in `.clang-format-ignore` and `.clang-tidy-ignore`.
-- **`ExtraArgsBefore` in `.clang-tidy` turns off `-Wunknown-warning-option`.**
+- **`ExtraArgsBefore` in `.clang-tidy` deactivates `-Wunknown-warning-option`.**
   `warning_level=everything` gives GCC flags that Clang does not know, and `clang-tidy` reads them from the compile commands.
   `ExtraArgs` does not work for this: for a header, `clang-tidy` reads the flag as a file name.
 - **`misc-include-cleaner` is off**, because it requires a direct include for each name, and umbrella headers such as `<glib.h>` make that impossible.
@@ -500,7 +515,7 @@ comments:
 
 - **Built with Gradle, with build scripts in the Kotlin DSL (`.kts`).**
   Dependency versions go in the version catalog `gradle/libs.versions.toml`, not in `buildSrc` objects.
-- **Compiler warnings are errors** (`allWarningsAsErrors`), and a library module turns on `explicitApi()`, so that each public declaration states its visibility and its type.
+- **Compiler warnings are errors** (`allWarningsAsErrors`), and a library module activates `explicitApi()`, so that each public declaration states its visibility and its type.
 - **Shared code goes in `commonMain`.**
   A platform source set holds only the `actual` implementations of `expect` declarations, and the code that only that platform can run.
 - **Use the smallest visibility that works**: `private` or `internal`, unless another module needs the declaration.
@@ -516,6 +531,29 @@ comments:
   `ktlint --format` fixes most findings, and `detekt --config detekt.yml --build-upon-default-config` runs the analysis.
   The `complexity` rule set and `ReturnCount` are off for the same reason as the Python complexity limits.
   `MagicNumber` and `ForbiddenComment` stay on, because they enforce "named constants" and "no `TODO` comments".
+- **Change an object with one chain of calls, not with one statement for each change.**
+  Use a chain of collection operations (`filter`, `map`, `fold`), `copy()` of a data class, or a scope function (`apply`, `also`, `let`).
+  Then the result is one value, and no reader sees the object in a state between two changes.
+  No linter enforces this rule, so the reviewer checks it.
+
+```kotlin
+// Not this:
+val names = mutableListOf<String>()
+for (user in users) {
+	if (user.active) names.add(user.name)
+}
+names.sort()
+val request = Request()
+request.url = url
+request.timeout = timeout
+
+// This:
+val names = users.filter { it.active }.map { it.name }.sorted()
+val request = Request().apply {
+	this.url = url
+	this.timeout = timeout
+}
+```
 
 ## C# and .NET
 
@@ -578,7 +616,7 @@ dotnet_naming_style.upper_snake.word_separator = _
 
 - **Formatted with CSharpier, pinned in the local tool manifest**: `dotnet tool restore`, then `dotnet csharpier check .`.
   CSharpier 1.x reads `indentSize`, and it ignores `tabSize` and `tabWidth` without a warning.
-  It joins a construct that fits on one line and removes its trailing comma, as Prettier does.
+  It joins a construct that fits on one line and removes its trailing comma, as Biome does.
   It also formats the MSBuild XML files (`.csproj`, `Directory.Build.props`), with the same tabs.
 - **The .NET analyzers check the code during the build**, with all rules on, the code style checked in the build, and warnings as errors.
   `IDE0055` (formatting) is off, because CSharpier formats.
@@ -598,10 +636,32 @@ dotnet_naming_style.upper_snake.word_separator = _
 
 <!-- DELETE THIS SECTION if the project has no Go. -->
 
+There are no Go files here yet, so there is no `.golangci.yml` either — see *No config for a language nobody writes* below.
+When the first one is added, create `.golangci.yml` at the root of the module, with this content:
+
+```yaml
+version: "2"
+linters:
+  enable:
+    - godox
+    - mnd
+  settings:
+    godox:
+      keywords:
+        - TODO
+        - FIXME
+        - XXX
+        - HACK
+```
+
 - **Standard idioms, no special style of this project.**
-- **Formatted with `gofmt`**, and CI fails when `gofmt -l .` lists a file.
-  `gofmt` has no width setting, so it keeps long lines as they are.
-- **Linted with `staticcheck`**, not with `golint`, which is deprecated.
+- **Formatted and linted with `golangci-lint`**, which runs many linters in one process, with one config.
+  Its default linters include `govet` and `staticcheck`, so `go vet` and `staticcheck` do not run separately.
+  `golangci-lint run` lints, `golangci-lint fmt --diff` checks the format, and `golangci-lint fmt` applies it.
+  Without a `formatters` section, `golangci-lint fmt` formats as `gofmt` does, and `gofmt` has no width setting, so it keeps long lines as they are.
+- **`godox` and `mnd` enforce two rules of *Everywhere***: no `TODO` comments, and named constants.
+  `mnd` always permits 0 and 1, and it does not check test files.
+- **CI uses `golangci/golangci-lint-action@v9`**, with the golangci-lint release in `version:`, for example `v2.15`.
 
 ## GLSL
 
@@ -624,6 +684,30 @@ dotnet_naming_style.upper_snake.word_separator = _
 - **The name of a test bench is `<unit>_test.vhd`.**
 - **Do not edit or lint a generated netlist**, as for other generated code.
 
+## Protocol Buffers
+
+<!-- DELETE THIS SECTION if the project has no `.proto` files. -->
+
+There are no `.proto` files here yet, so there is no `buf.yaml` either — see *No config for a language nobody writes* below.
+When the first one is added, create `buf.yaml` at the root of the repository, with this content:
+
+```yaml
+version: v2
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE
+```
+
+- **Linted with `buf lint` and formatted with `buf format`.**
+  `STANDARD` is the rule set that buf recommends: the names, the packages and the layout of the files.
+- **`buf breaking` compares each change with the code before it**, and it fails when the change breaks old clients or old generated code.
+  `FILE` is the strictest category: it checks the wire format and the generated source code.
+- **CI runs the three checks with `bufbuild/buf-action@v1` and `push: false`**, which needs no token for the Buf Schema Registry.
+  On a push, the action compares with the commit before it; on a pull request, with the base branch.
+
 ## Shell
 
 <!-- DELETE THIS SECTION if the project has no shell scripts. -->
@@ -638,6 +722,8 @@ enable=all
 
 - **Linted with `shellcheck`.**
   When a script becomes too complex for `shellcheck`, it must become a Python script — see [`automation-scripts.md`](automation-scripts.md).
+- **Formatted with `shfmt`**, with its defaults: an indent of one tab.
+  `shfmt -d .` shows the changes, and `shfmt -w .` applies them.
 
 ## Makefiles
 
@@ -675,9 +761,12 @@ ignored:
   - DL3007  # no pin for Docker image tags: these images are for evaluation, not for production
   - DL3008  # no pin for apt-get package versions: these images are for evaluation, not for production
   - DL3013  # no pin for pip package versions: these images are for evaluation
+  - DL3018  # no pin for apk package versions: these images are for evaluation
 ```
 
-- **Linted with `hadolint`.**
+- **Linted with `hadolint`**, which also runs `shellcheck` on each `RUN` instruction.
+- **Each Compose file is validated with `docker compose config --quiet`**: the schema, the variables and the references between services.
+  Validate each combination of files that a command uses, because an override file alone can be incomplete: `docker compose -f compose.base.yml -f compose.test.yml config --quiet`.
 
 ## Markdown
 
@@ -731,7 +820,7 @@ noAdditionalIndent:
 ## YAML and JSON
 
 YAML and JSON here are configuration: the CI workflows and the linter configs.
-Prettier does not format them — see *TypeScript and JavaScript* above.
+Biome does not format them here — see *TypeScript and JavaScript* above.
 
 - **Indent with spaces.**
   YAML requires spaces, and JSON uses the same style.
@@ -743,7 +832,15 @@ Prettier does not format them — see *TypeScript and JavaScript* above.
 - **JSON is linted with `jsonlint`** from the npm package `@prantlf/jsonlint`, configured in [`../.jsonlintrc.yaml`](../.jsonlintrc.yaml): syntax, comments and duplicate keys.
   It does not look for its config in a parent directory, so run it from the root of the repository.
   Its format check (`--check`) puts each object member on its own line, against the rule "join when it fits".
-  So the config does not turn it on.
+  So the config does not activate it.
+
+## TOML
+
+TOML here is configuration too: [`scripts/ruff.toml`](scripts/ruff.toml) now, and files such as `Cargo.toml` and `pyproject.toml` in a project.
+
+- **Formatted with `taplo`**, configured in [`../.taplo.toml`](../.taplo.toml): the width 1000, an indent of four spaces, and no alignment of comments.
+  A comment has one space before it, so that a new long entry changes one line and not the alignment of a whole block.
+  `taplo fmt --check` checks every TOML file, and `taplo fmt` applies the format.
 
 ## GitHub Actions
 
@@ -780,11 +877,29 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
   It also runs `shellcheck` on each `run:` block.
   That is the second reason why a long `run:` block belongs in [`../.github/scripts/`](../.github/scripts/).
   `yamllint` also lints the workflows, for syntax and layout — see *YAML and JSON* above.
+- **Audited with `zizmor`**, configured in [`../.github/zizmor.yaml`](../.github/zizmor.yaml): script injection from untrusted input, credentials that stay on disk, and permissions that are too broad.
+  By default, zizmor asks for a commit hash in each `uses:`, so the config accepts a major tag, as the pin rule above asks.
+  In CI, the `GH_TOKEN` variable activates the audits that read the GitHub API, for example the audit for actions with known vulnerabilities.
+- **Check out with `persist-credentials: false`**, unless a later step of the job pushes with git.
+  Then the token is not on disk for the other steps of the job.
+- **Add a security workflow only when the project needs it**, in its own file, because it does not lint:
+  - **gitleaks**, when somebody can commit a secret: it finds keys and tokens in the commits.
+    Run the `gitleaks` command, not `gitleaks/gitleaks-action`, which needs a license key for a repository of an organization.
+    Check out with `fetch-depth: 0`, so that it reads the full history.
+  - **CodeQL**, when the repository is public or has GitHub Code Security.
+    It finds security bugs by the data flow from an input to a dangerous call.
+    Use the default setup in the code-scanning settings of the repository, which needs no workflow file.
+    Use a workflow only to change the queries or the build.
 
 When CI does more than lint (build matrices, release pipelines, scheduled jobs, or anything with secrets), it needs its own `ci.md`.
 The criteria are in [`README.md`](README.md).
 
 ## Linters
+
+**Use one tool for each language or file format, where one tool can do the work.**
+Each tool adds a config, a version to update and a CI step, and two tools on the same files can disagree.
+A language has two tools only where no single tool does both jobs, for example `ruff` and `mypy` for Python.
+`typos` and `check_ste.py` check the text of every file, not one format, so this rule does not apply to them.
 
 Each language of the project has a row.
 A language without a row has no enforcement, so the rules above are only advice for it.
@@ -794,29 +909,46 @@ All other rows are `not yet enforced`, and they name the `TODO.md` item that wil
 
 | Language | Tool | Config | Command | Status |
 | --- | --- | --- | --- | --- |
-| Python | `ruff` (check and format) | [`scripts/ruff.toml`](scripts/ruff.toml), or one config shared by all Python projects | `ruff check --config memory/scripts/ruff.toml memory/scripts/` and `ruff format --check --config memory/scripts/ruff.toml memory/scripts/` | enforced (CI) |
+| All files | `typos` | `_typos.toml`, created with the first false finding | `typos` | enforced (CI) |
+| Python | `ruff` (check and format), `mypy --strict` | [`scripts/ruff.toml`](scripts/ruff.toml), or one config shared by all Python projects; `[tool.mypy]` in `pyproject.toml` for the code of the project | `ruff check --config memory/scripts/ruff.toml memory/scripts/`, `ruff format --check --config memory/scripts/ruff.toml memory/scripts/` and `mypy --strict memory/scripts` | enforced (CI) |
 | Dart/Flutter | `flutter_lints` or `lints/recommended`, `dart format` | `analysis_options.yaml`, shared from the parent directory | <!-- PLACEHOLDER: `flutter analyze` / `dart analyze` and `dart format --set-exit-if-changed .`, from the directory of each package --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| TypeScript/JavaScript | `prettier` | `.prettierrc`, `.prettierignore`, created with the first file | `npx prettier --check .` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| TypeScript/JavaScript | Biome | `biome.jsonc`, created with the first file | `npx biome ci .` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Markdown | `markdownlint`, `verify_memory.py`, `check_ste.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` and `python memory/scripts/check_ste.py` | enforced (CI); STE findings are warnings |
 | Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the command, with the feature flags --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Kotlin | `ktlint`, `detekt` | `.editorconfig`, `detekt.yml`, created with the first file | `ktlint` and `detekt --config detekt.yml --build-upon-default-config` (or the Gradle task `detektMain`) | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C# | CSharpier, .NET analyzers | `.csharpierrc.json`, `Directory.Build.props`, `.editorconfig`, created with the first file | `dotnet csharpier check .` and `dotnet build` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| C/C++ | `clang-format`, `clang-tidy` | `.clang-format`, `.clang-tidy`, created with the first file | `ninja -C build clang-format-check` and `ninja -C build clang-tidy` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| C/C++ | `clang-format`, `clang-tidy`, `meson format` | `.clang-format`, `.clang-tidy`, `meson.format`, created with the first file | `ninja -C build clang-format-check`, `ninja -C build clang-tidy` and `meson format --check-only --recursive --configuration meson.format` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Assembly (NASM) | `nasm -w+all -w-reloc -Werror`, `nasmfmt` | `meson.build` | `nasmfmt -ii 4 -ci 40 $(git ls-files '*.asm')` then `git diff --exit-code` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Java | Spotless (Eclipse formatter), Error Prone, `javac -Xlint:all` | `build.gradle.kts`, `eclipse-formatter.xml`, created with the first file | `gradle spotlessCheck` and `gradle compileJava` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| Go | `gofmt`, `staticcheck` | — | `test -z "$(gofmt -l .)"` and `staticcheck ./...` | <!-- PLACEHOLDER --> |
+| Go | `golangci-lint` | `.golangci.yml`, created with the first file | `golangci-lint run` and `golangci-lint fmt --diff` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | GLSL | `glslangValidator`, `clang-format` | `.clang-format`, shared with C/C++ | `glslangValidator <file>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | LaTeX | `chktex`, `latexindent` | `.latexindent.yaml`, created with the first document | `chktex -q -I0 -n1 -n8 -n24 -n44 <files>` and `latexindent -k -l -s <files>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | VHDL | GHDL | — | `ghdl -a --std=08 <file>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| Shell | `shellcheck` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` | not yet enforced — no scripts here yet |
+| Protocol Buffers | `buf lint`, `buf format`, `buf breaking` | `buf.yaml`, created with the first file | `buf lint`, `buf format -d --exit-code` and `buf breaking --against '.git#branch=main'` | not yet enforced — no `.proto` file here yet |
+| Shell | `shellcheck`, `shfmt` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` and `shfmt -d .` | not yet enforced — no scripts here yet |
 | Makefile | `checkmake` | `checkmake.ini`, found without a setting | `checkmake Makefile` | not yet enforced — no Makefile here yet |
-| Dockerfile | `hadolint` | `.hadolint.yaml` | <!-- PLACEHOLDER --> | not yet enforced — no Dockerfile here yet |
+| Dockerfile | `hadolint` | `.hadolint.yaml`, created with the first file | `hadolint $(git ls-files '*Dockerfile*')` | not yet enforced — no Dockerfile here yet |
+| Docker Compose | `docker compose config` | — | `docker compose -f <file> config --quiet`, for each combination of files | not yet enforced — no Compose file here yet |
 | YAML | `yamllint` | [`../.yamllint.yaml`](../.yamllint.yaml) | `yamllint --strict .` | enforced (CI) |
 | JSON | `jsonlint` (`@prantlf/jsonlint`) | [`../.jsonlintrc.yaml`](../.jsonlintrc.yaml) | `npx @prantlf/jsonlint@16` | enforced (CI) |
-| GitHub Actions | `actionlint` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml) | `actionlint` | enforced (CI) |
+| TOML | `taplo` | [`../.taplo.toml`](../.taplo.toml) | `taplo fmt --check` | enforced (CI) |
+| GitHub Actions | `actionlint`, `zizmor` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml), [`../.github/zizmor.yaml`](../.github/zizmor.yaml) | `actionlint` and `zizmor .` | enforced (CI) |
 
 <!-- DELETE the rows for the languages that this project does not use.
 Also put each remaining command in `commands.md`, because agents look there for commands to run. -->
+
+### Optional linters
+
+The layout does not require these tools, but they help in some projects.
+When you adapt the layout, suggest each tool that matches the files or the risks of the project.
+
+| Tool | What it checks | Suggest it when |
+| --- | --- | --- |
+| `lychee` | The external links in the docs; `verify_memory.py` checks only the internal links | the docs have many external links; run it on a schedule, because a network error makes it fail at random |
+| `editorconfig-checker` | Trailing spaces, the final newline and the indent of every file, from `.editorconfig` | the project has file types that no formatter covers |
+| `dotenv-linter` | Duplicate keys and wrong quotes in `.env` files | the project commits `.env` templates |
+| `xmllint --noout` | That each XML file is well formed | the project has XML files that no build reads |
+| gitleaks, CodeQL | Secrets in the commits, and security bugs in the code | see *GitHub Actions* above |
 
 ### Where a linter config lives
 
@@ -824,7 +956,7 @@ Also put each remaining command in `commands.md`, because agents look there for 
 When several projects use the same language, keep one config for all of them: in their common parent directory, or in one of the projects.
 The other projects refer to it, so that a change occurs in one place.
 
-- `ruff`, Prettier, `rustfmt`, `clang-format`, `clang-tidy`, `ktlint`, CSharpier, MSBuild (`Directory.Build.props`), `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory without help.
+- `ruff`, Biome, `golangci-lint`, `rustfmt`, `clang-format`, `clang-tidy`, `ktlint`, CSharpier, MSBuild (`Directory.Build.props`), `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory without help.
 - `detekt`, `jsonlint` and `latexindent` do not: give `detekt` its config with `--config`, and run `jsonlint` and `latexindent` from the directory that holds their config.
 - A config in another project needs an explicit reference: `extend = "<path>"` in a `ruff.toml`, `extends` in a `tsconfig.json`, and `include:` in an `analysis_options.yaml`.
 
@@ -849,7 +981,7 @@ ruff check --config memory/scripts/ruff.toml memory/scripts/
 ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 ```
 
-[`scripts/ruff.toml`](scripts/ruff.toml) turns on almost all ruff rule groups, and it gives the reason for each rule that it turns off.
+[`scripts/ruff.toml`](scripts/ruff.toml) activates almost all ruff rule groups, and it gives the reason for each rule that it deactivates.
 Some of these rules enforce the guidelines above directly.
 `magic-value-comparison` (`PLR2004`) is "named constants", `import-outside-top-level` (`PLC0415`) is "imports at the top", and `PTH` is "pathlib, not os.path".
 `ANN` is "type hints", `I` is the import order, `FIX` is "no `TODO` comments", and `D` with `DOC` is the docstring convention.

@@ -1,0 +1,12 @@
+# zizmor configuration for the workflows of this repository.
+#
+#     zizmor .
+#
+# By default, zizmor asks for a commit hash in each `uses:`. The pin rule in
+# memory/coding-guidelines.md asks for a major tag (`@v4`), so a tag is a
+# correct pin here.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "*": ref-pin

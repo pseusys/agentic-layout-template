@@ -94,12 +94,18 @@ This applies to the docs, the code comments, the commit messages and the replies
 - Write 20 words or fewer in an instruction, and 25 words or fewer in a description.
 - Write one topic in a sentence, and one instruction in a sentence.
 - Use the active voice, and use the imperative for an instruction.
-- Do not use idioms, metaphors, slang or contractions.
+- Do not use idioms, metaphors, slang, contractions or phrasal verbs: "find", not "find out"; "activate", not "turn on".
 - Write "for example", not "e.g.", and "that is", not "i.e.".
 - Keep technical names as they are: commands, file names, rule names and options.
 
-[`scripts/check_ste.py`](scripts/check_ste.py) checks three parts of this rule: sentence length, contractions and replaced words.
+The standard is ASD-STE100 Issue 9 (January 2025), free from the [STEMG](https://www.asd-ste100.org/STE_downloads.html).
+This repository permits the semicolon, which STE rule 8.1 forbids.
+
+[`scripts/check_ste.py`](scripts/check_ste.py) checks four parts of this rule: sentence length, contractions, replaced words and phrasal verbs.
+It counts words as STE does: a quote is one word, and text in parentheses is one word and also a sentence of its own.
+Each message gives the number of its STE rule.
 The person who reviews a change checks the rest.
+The STE checks that this repository does not use, and the reasons, are in [`rejected-ideas.md`](rejected-ideas.md).
 In a comment, indent an example line by two more spaces, so that the script does not read it as prose.
 
 **DO NOT write the same fact in two documents.**

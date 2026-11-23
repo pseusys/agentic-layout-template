@@ -5,9 +5,14 @@ The STE rule is in memory/dos-and-donts.md. No tool checks STE completely, so
 this script checks only the parts that a script can check with few false
 findings:
 
-  1. length         a sentence has more than 25 words
-  2. contractions   a word such as "don't" or "it's"
-  3. words          a word that this repository replaces, such as "e.g." or "utilize"
+  1. length         a sentence has more than 25 words (STE 6.3)
+  2. contractions   a word such as "don't" or "it's" (STE 4.2)
+  3. words          a word that this repository replaces, such as "e.g." or "utilize" (STE 1.1, GR-6)
+  4. phrasal verbs  a verb such as "turn on" or "find out" (STE 9.3)
+
+Each message gives the number of its STE rule. The script counts words as STE
+does (STE 8.5, 8.6). A quote counts as one word. Text in parentheses also counts
+as one word, and it is a sentence of its own.
 
 It reads the prose of Markdown files, also their HTML comments. It also reads
 the comments and docstrings of Python files, and the full-line comments of
@@ -15,8 +20,8 @@ TOML, YAML and JSONC files. Consecutive comment lines join into one text, so a
 sentence can continue on the next line.
 
 It does not check code spans, code blocks, tables or indented example lines.
-The contraction and word checks also skip quoted text, because quotes often
-hold examples.
+The contraction, word and phrasal-verb checks also skip quoted text, because
+quotes often hold examples.
 
 The findings are warnings. They make the run fail only with --strict.
 
@@ -55,8 +60,10 @@ LINE_COMMENT_MARKERS = {".toml": "#", ".yaml": "#", ".yml": "#", ".jsonc": "//"}
 # A comment line that starts with this indent after its marker is an example.
 EXAMPLE_INDENT = "  "
 
-# Each word that this repository replaces, and its replacement; None means "delete it".
-REPLACED_WORDS: dict[str, str | None] = {"e.g.": "for example", "i.e.": "that is", "etc.": "a complete list", "via": "through", "utilize": "use", "utilise": "use", "leverage": "use", "ensure": "make sure", "whilst": "while", "thus": "so", "hence": "so", "actually": None, "basically": None, "really": None, "simply": None, "just": None}
+# Each word that this repository replaces: its replacement (None means "delete it"), and its STE rule.
+REPLACED_WORDS: dict[str, tuple[str | None, str]] = {"e.g.": ("for example", "GR-6"), "i.e.": ("that is", "GR-6"), "etc.": ("a complete list", "GR-6"), "via": ("through", "1.1"), "utilize": ("use", "1.1"), "utilise": ("use", "1.1"), "leverage": ("use", "1.1"), "ensure": ("make sure", "1.1"), "whilst": ("while", "1.1"), "hence": ("thus", "1.1"), "actually": (None, "1.1"), "basically": (None, "1.1"), "really": (None, "1.1"), "simply": (None, "1.1"), "just": (None, "1.1")}
+# Each phrasal verb that this repository replaces (STE 9.3): a pattern for its forms, and the approved verb.
+PHRASAL_VERBS: dict[str, str] = {r"carr(?:y|ies|ied|ying) out": "do", r"fill(?:s|ed|ing)? in": "write", r"f(?:ind|inds|ound|inding) out": "find", r"turn(?:s|ed|ing)? on": "activate", r"turn(?:s|ed|ing)? off": "deactivate"}
 TRAILING_PUNCTUATION = ".,;:"
 
 FENCE = re_compile(r"^\s*(?:```|~~~)")
@@ -70,6 +77,8 @@ COMMENT_MARKS = re_compile(r"<!--|-->")
 TAG = re_compile(r"<[^>\s][^>]*>")
 URL = re_compile(r"https?://\S+")
 QUOTE = re_compile(r'"[^"]*"')
+PARENTHESES = re_compile(r"\(([^()]*)\)")
+PHRASAL_VERB_PATTERNS = [(re_compile(rf"\b{pattern}\b", IGNORECASE), verb) for pattern, verb in PHRASAL_VERBS.items()]
 WORD = re_compile(r"[A-Za-z0-9][A-Za-z0-9_'.-]*")
 SENTENCE_END = re_compile(r"(?<=[.!?])\s+")
 CONTRACTION = re_compile(r"\b[A-Za-z]+(?:n't|'re|'ve|'ll|'d|'m)\b|\b(?:it|that|there|what|let|here|who)'s\b", IGNORECASE)
@@ -206,11 +215,11 @@ def prose_files(root: Path, exempt: list[str]) -> list[str]:
 
 
 def replacement_message(word: str) -> str:
-    """Return the message for a replaced word, with its replacement."""
-    replacement = REPLACED_WORDS[word]
+    """Return the message for a replaced word, with its replacement and its STE rule."""
+    replacement, rule = REPLACED_WORDS[word]
     if replacement is None:
-        return f'"{word}" — delete it'
-    return f'"{word}" — write "{replacement}"'
+        return f'"{word}" — delete it [STE {rule}]'
+    return f'"{word}" — write "{replacement}" [STE {rule}]'
 
 
 def check_unit(unit: Unit, max_words: int) -> tuple[int, list[Finding]]:
@@ -221,19 +230,23 @@ def check_unit(unit: Unit, max_words: int) -> tuple[int, list[Finding]]:
     text = TAG.sub(CODE_WORD, text)
     text = URL.sub(CODE_WORD, text)
     findings: list[Finding] = []
-    sentences = [sentence for sentence in SENTENCE_END.split(text) if WORD.search(sentence)]
+    # A quote counts as one word. Text in parentheses also counts as one word, and it is a sentence of its own.
+    counted = QUOTE.sub(CODE_WORD, text)
+    parts = [PARENTHESES.sub(CODE_WORD, counted), *PARENTHESES.findall(counted)]
+    sentences = [sentence for part in parts for sentence in SENTENCE_END.split(part) if WORD.search(sentence)]
     for sentence in sentences:
         words = WORD.findall(sentence)
         if len(words) > max_words:
-            findings.append(Finding(unit.path, unit.line, f"{len(words)} words in one sentence (limit {max_words})"))
-        unquoted = QUOTE.sub(" ", sentence)
-        findings.extend(Finding(unit.path, unit.line, f'contraction "{match.group(0)}"') for match in CONTRACTION.finditer(unquoted))
-        for word in WORD.findall(unquoted):
-            key = word.lower()
-            if key not in REPLACED_WORDS:
-                key = key.rstrip(TRAILING_PUNCTUATION)
-            if key in REPLACED_WORDS:
-                findings.append(Finding(unit.path, unit.line, replacement_message(key)))
+            findings.append(Finding(unit.path, unit.line, f"{len(words)} words in one sentence (limit {max_words}) [STE 6.3]"))
+    unquoted = QUOTE.sub(" ", text)
+    findings.extend(Finding(unit.path, unit.line, f'contraction "{match.group(0)}" [STE 4.2]') for match in CONTRACTION.finditer(unquoted))
+    findings.extend(Finding(unit.path, unit.line, f'phrasal verb "{match.group(0)}" — write "{verb}" [STE 9.3]') for pattern, verb in PHRASAL_VERB_PATTERNS for match in pattern.finditer(unquoted))
+    for word in WORD.findall(unquoted):
+        key = word.lower()
+        if key not in REPLACED_WORDS:
+            key = key.rstrip(TRAILING_PUNCTUATION)
+        if key in REPLACED_WORDS:
+            findings.append(Finding(unit.path, unit.line, replacement_message(key)))
     return len(sentences), findings
 
 

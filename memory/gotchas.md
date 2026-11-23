@@ -23,7 +23,7 @@ This file lists the problems of the platform and the environment that already co
   Put the symptom first and the fix second, because the reader comes with the symptom.
 
   START WITH AN EMPTY FILE.
-  Each entry must come from a real incident, and there is nothing to fill in advance.
+  Each entry must come from a real incident, and there is nothing to write in advance.
 -->
 
 <!--

@@ -1,0 +1,12 @@
+# Taplo configuration for every TOML file in the repository.
+#
+#     taplo fmt --check
+#
+# The width is 1000, as for the other formatters here. A comment has one space
+# before it and no alignment. Then a new long entry changes one line, not the
+# alignment of a whole block.
+
+[formatting]
+column_width = 1000
+indent_string = "    "
+align_comments = false

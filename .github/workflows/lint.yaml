@@ -22,6 +22,7 @@ on:
       - '**.yml'
       - '**.json'
       - '**.jsonc'
+      - '**.toml'
 
 # PLACEHOLDER: replace `main` below with the default branch of this repository.
 # Runs on the default branch are not cancelled. A push to another branch
@@ -36,13 +37,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # No later step pushes, so the token does not stay on disk.
       - name: Checkout 🛎️
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # It also runs shellcheck on each `run:` block, so a `run:` block that is
       # longer than one command belongs in .github/scripts/.
       - name: Lint workflows 🧪
         uses: raven-actions/actionlint@v2
+
+      # Security problems in the workflows; the token activates the audits that
+      # read the GitHub API. The pin policy is in .github/zizmor.yaml.
+      - name: Audit workflows 🔒
+        shell: bash
+        run: pipx run zizmor --format github .
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # Spelling in every file. A false finding goes in _typos.toml.
+      - name: Check spelling 🔍
+        shell: bash
+        run: pipx run typos
+
+      # The options are in .taplo.toml.
+      - name: Check the format of TOML files 🧱
+        shell: bash
+        run: pipx run taplo fmt --check
 
       # yamllint checks the syntax and layout of every YAML file; actionlint
       # above checks what the workflows mean. .yamllint.yaml prevents conflicts
@@ -76,6 +98,14 @@ jobs:
         uses: astral-sh/ruff-action@v3
         with:
           args: 'format --check --config memory/scripts/ruff.toml memory/scripts'
+
+      - name: Type-check automation scripts 🔎
+        shell: bash
+        run: pipx run mypy --strict memory/scripts
+
+      - name: Test automation scripts 🧪
+        shell: bash
+        run: pipx run pytest memory/scripts
 
       # The links resolve, both indexes agree with the files on disk, and the
       # Markdown house rules are obeyed. `--strict` also fails on style warnings.

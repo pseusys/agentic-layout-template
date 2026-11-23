@@ -65,11 +65,16 @@ python memory/scripts/verify_memory.py # docs: links, indexes, markdown rules
 ```bash
 ruff check --config memory/scripts/ruff.toml memory/scripts/            # the automation scripts here
 ruff format --check --config memory/scripts/ruff.toml memory/scripts/   # their format; remove --check to apply it
+pipx run mypy --strict memory/scripts                                   # the types of the automation scripts
+pipx run pytest memory/scripts                                          # the tests of the automation scripts
 actionlint                                                              # workflows, and shellcheck on run: blocks
+pipx run zizmor .                                                       # security of the workflows
+pipx run typos                                                          # spelling in every file
+pipx run taplo fmt --check                                              # every TOML file: format; remove --check to apply it
 yamllint --strict .                                                     # every YAML file: syntax and layout
 npx @prantlf/jsonlint@16                                                # every JSON file: syntax, comments, duplicate keys
 npx markdownlint-cli2 "**/*.md"                                         # markdown, if Node is available
-python memory/scripts/check_ste.py                                      # STE: long sentences, contractions, replaced words
+python memory/scripts/check_ste.py                                      # STE: long sentences, contractions, replaced words, phrasal verbs
 <project-linters>                                                       # one line for each language in use
 ```
 

@@ -25,7 +25,7 @@ required-version = ">=0.15.20"
 
 # Long lines are better than broken lines — see memory/coding-guidelines.md.
 # This value is a limit for lines that are much too long, not a target width.
-# Prettier, rustfmt and the Dart formatter use the same width.
+# rustfmt, the Dart formatter and taplo use the same width.
 line-length = 1000
 
 # The Python version that CI uses. The `UP` and `FA` rules depend on it.
@@ -38,157 +38,157 @@ preview = true
 # The ruff default rules stay on, because `extend-select` adds to them.
 # All default rules (407 in ruff 0.17.1) are in the groups below.
 extend-select = [
-    "AIR",    # Airflow — delete if the project does not use Airflow
-    "ERA",    # eradicate: no commented-out code
-    "FAST",   # FastAPI — delete if the project does not use FastAPI
-    "YTT",    # flake8-2020
-    "ANN",    # flake8-annotations: type hints wherever possible
-    "ASYNC",  # flake8-async
-    "S",      # flake8-bandit
-    "BLE",    # flake8-blind-except
-    "B",      # flake8-bugbear
-    "A",      # flake8-builtins
-    "COM",    # flake8-commas
-    "C4",     # flake8-comprehensions
-    "DTZ",    # flake8-datetimez
-    "T10",    # flake8-debugger
-    "DJ",     # flake8-django — delete if the project does not use Django
-    "EXE",    # flake8-executable
-    "FIX",    # flake8-fixme: open work goes to TODO.md, not to a code comment
-    "FA",     # flake8-future-annotations
-    "INT",    # flake8-gettext
-    "ISC",    # flake8-implicit-str-concat
-    "ICN",    # flake8-import-conventions
-    "LOG",    # flake8-logging
-    "G",      # flake8-logging-format
-    "INP",    # flake8-no-pep420
-    "PIE",    # flake8-pie
-    "PYI",    # flake8-pyi
-    "PT",     # flake8-pytest-style
-    "Q",      # flake8-quotes
-    "RSE",    # flake8-raise
-    "RET",    # flake8-return
-    "SLF",    # flake8-self
-    "SIM",    # flake8-simplify
-    "SLOT",   # flake8-slots
-    "TID",    # flake8-tidy-imports
-    "TC",     # flake8-type-checking
-    "ARG",    # flake8-unused-arguments
-    "PTH",    # flake8-use-pathlib: pathlib, not os.path
-    "FLY",    # flynt
-    "I",      # isort: imports sorted, and at the top of the file
-    "NPY",    # NumPy — delete if the project does not use NumPy
-    "PD",     # pandas-vet — delete if the project does not use pandas
-    "N",      # pep8-naming
-    "PERF",   # Perflint
-    "E",      # pycodestyle errors
-    "W",      # pycodestyle warnings
-    "DOC",    # pydoclint
-    "D",      # pydocstyle
-    "F",      # Pyflakes
-    "PGH",    # pygrep-hooks
-    "PLC",    # Pylint conventions, with import-outside-top-level (PLC0415): imports at the top
-    "PLE",    # Pylint errors
-    "PLR",    # Pylint refactors, with magic-value-comparison (PLR2004): named constants
-    "PLW",    # Pylint warnings
-    "UP",     # pyupgrade
-    "FURB",   # refurb
-    "RUF",    # Ruff-specific rules
-    "TRY",    # tryceratops
-    "non-imperative-mood",  # D401: the google convention below turns it off, and the first docstring line is a command
+    "AIR", # Airflow — delete if the project does not use Airflow
+    "ERA", # eradicate: no commented-out code
+    "FAST", # FastAPI — delete if the project does not use FastAPI
+    "YTT", # flake8-2020
+    "ANN", # flake8-annotations: type hints wherever possible
+    "ASYNC", # flake8-async
+    "S", # flake8-bandit
+    "BLE", # flake8-blind-except
+    "B", # flake8-bugbear
+    "A", # flake8-builtins
+    "COM", # flake8-commas
+    "C4", # flake8-comprehensions
+    "DTZ", # flake8-datetimez
+    "T10", # flake8-debugger
+    "DJ", # flake8-django — delete if the project does not use Django
+    "EXE", # flake8-executable
+    "FIX", # flake8-fixme: open work goes to TODO.md, not to a code comment
+    "FA", # flake8-future-annotations
+    "INT", # flake8-gettext
+    "ISC", # flake8-implicit-str-concat
+    "ICN", # flake8-import-conventions
+    "LOG", # flake8-logging
+    "G", # flake8-logging-format
+    "INP", # flake8-no-pep420
+    "PIE", # flake8-pie
+    "PYI", # flake8-pyi
+    "PT", # flake8-pytest-style
+    "Q", # flake8-quotes
+    "RSE", # flake8-raise
+    "RET", # flake8-return
+    "SLF", # flake8-self
+    "SIM", # flake8-simplify
+    "SLOT", # flake8-slots
+    "TID", # flake8-tidy-imports
+    "TC", # flake8-type-checking
+    "ARG", # flake8-unused-arguments
+    "PTH", # flake8-use-pathlib: pathlib, not os.path
+    "FLY", # flynt
+    "I", # isort: imports sorted, and at the top of the file
+    "NPY", # NumPy — delete if the project does not use NumPy
+    "PD", # pandas-vet — delete if the project does not use pandas
+    "N", # pep8-naming
+    "PERF", # Perflint
+    "E", # pycodestyle errors
+    "W", # pycodestyle warnings
+    "DOC", # pydoclint
+    "D", # pydocstyle
+    "F", # Pyflakes
+    "PGH", # pygrep-hooks
+    "PLC", # Pylint conventions, with import-outside-top-level (PLC0415): imports at the top
+    "PLE", # Pylint errors
+    "PLR", # Pylint refactors, with magic-value-comparison (PLR2004): named constants
+    "PLW", # Pylint warnings
+    "UP", # pyupgrade
+    "FURB", # refurb
+    "RUF", # Ruff-specific rules
+    "TRY", # tryceratops
+    "non-imperative-mood", # D401: the google convention below deactivates it, and the first docstring line is a command
 ]
 
 ignore = [
-    "any-type",                # ANN401: `Any` is permitted where a library gives no better type
-    "missing-trailing-comma",  # COM812: the formatter adds and removes trailing commas, and ruff reports a conflict with it
+    "any-type", # ANN401: `Any` is permitted where a library gives no better type
+    "missing-trailing-comma", # COM812: the formatter adds and removes trailing commas, and ruff reports a conflict with it
 
     # These bandit rules flag the use of a module or a function, not a defect.
-    "hardcoded-bind-all-interfaces",            # S104
-    "suspicious-pickle-usage",                  # S301
-    "suspicious-marshal-usage",                 # S302
-    "suspicious-insecure-hash-usage",           # S303
-    "suspicious-insecure-cipher-usage",         # S304
-    "suspicious-insecure-cipher-mode-usage",    # S305
-    "suspicious-telnet-usage",                  # S312
-    "suspicious-xmlc-element-tree-usage",       # S313
-    "suspicious-xml-element-tree-usage",        # S314
-    "suspicious-xml-expat-reader-usage",        # S315
-    "suspicious-xml-expat-builder-usage",       # S316
-    "suspicious-xml-sax-usage",                 # S317
-    "suspicious-xml-mini-dom-usage",            # S318
-    "suspicious-xml-pull-dom-usage",            # S319
-    "suspicious-ftp-lib-usage",                 # S321
-    "hashlib-insecure-hash-function",           # S324
-    "suspicious-telnetlib-import",              # S401
-    "suspicious-ftplib-import",                 # S402
-    "suspicious-pickle-import",                 # S403
-    "suspicious-subprocess-import",             # S404
-    "suspicious-xml-etree-import",              # S405
-    "suspicious-xml-sax-import",                # S406
-    "suspicious-xml-expat-import",              # S407
-    "suspicious-xml-minidom-import",            # S408
-    "suspicious-xml-pulldom-import",            # S409
-    "suspicious-xmlrpc-import",                 # S411
-    "suspicious-httpoxy-import",                # S412
-    "suspicious-pycrypto-import",               # S413
-    "suspicious-pyghmi-import",                 # S415
-    "snmp-insecure-version",                    # S508
-    "snmp-weak-cryptography",                   # S509
-    "paramiko-call",                            # S601
-    "subprocess-popen-with-shell-equals-true",  # S602
-    "subprocess-without-shell-equals-true",     # S603
-    "call-with-shell-equals-true",              # S604
-    "start-process-with-a-shell",               # S605
-    "start-process-with-no-shell",              # S606
-    "start-process-with-partial-path",          # S607
-    "unix-command-wildcard-injection",          # S609
-    "jinja2-autoescape-false",                  # S701
-    "mako-templates",                           # S702
-    "unsafe-markup-use",                        # S704
+    "hardcoded-bind-all-interfaces", # S104
+    "suspicious-pickle-usage", # S301
+    "suspicious-marshal-usage", # S302
+    "suspicious-insecure-hash-usage", # S303
+    "suspicious-insecure-cipher-usage", # S304
+    "suspicious-insecure-cipher-mode-usage", # S305
+    "suspicious-telnet-usage", # S312
+    "suspicious-xmlc-element-tree-usage", # S313
+    "suspicious-xml-element-tree-usage", # S314
+    "suspicious-xml-expat-reader-usage", # S315
+    "suspicious-xml-expat-builder-usage", # S316
+    "suspicious-xml-sax-usage", # S317
+    "suspicious-xml-mini-dom-usage", # S318
+    "suspicious-xml-pull-dom-usage", # S319
+    "suspicious-ftp-lib-usage", # S321
+    "hashlib-insecure-hash-function", # S324
+    "suspicious-telnetlib-import", # S401
+    "suspicious-ftplib-import", # S402
+    "suspicious-pickle-import", # S403
+    "suspicious-subprocess-import", # S404
+    "suspicious-xml-etree-import", # S405
+    "suspicious-xml-sax-import", # S406
+    "suspicious-xml-expat-import", # S407
+    "suspicious-xml-minidom-import", # S408
+    "suspicious-xml-pulldom-import", # S409
+    "suspicious-xmlrpc-import", # S411
+    "suspicious-httpoxy-import", # S412
+    "suspicious-pycrypto-import", # S413
+    "suspicious-pyghmi-import", # S415
+    "snmp-insecure-version", # S508
+    "snmp-weak-cryptography", # S509
+    "paramiko-call", # S601
+    "subprocess-popen-with-shell-equals-true", # S602
+    "subprocess-without-shell-equals-true", # S603
+    "call-with-shell-equals-true", # S604
+    "start-process-with-a-shell", # S605
+    "start-process-with-no-shell", # S606
+    "start-process-with-partial-path", # S607
+    "unix-command-wildcard-injection", # S609
+    "jinja2-autoescape-false", # S701
+    "mako-templates", # S702
+    "unsafe-markup-use", # S704
 
-    "abstract-base-class-without-abstract-method",  # B024
-    "no-explicit-stacklevel",                       # B028
-    "re-sub-positional-args",                       # B034
-    "shebang-missing-python",                       # EXE003: a shebang can name another runner, for example `uv`
+    "abstract-base-class-without-abstract-method", # B024
+    "no-explicit-stacklevel", # B028
+    "re-sub-positional-args", # B034
+    "shebang-missing-python", # EXE003: a shebang can name another runner, for example `uv`
 
     # Formatted strings in logging calls are permitted.
-    "logging-string-format",   # G001
-    "logging-percent-format",  # G002
-    "logging-string-concat",   # G003
-    "logging-f-string",        # G004
+    "logging-string-format", # G001
+    "logging-percent-format", # G002
+    "logging-string-concat", # G003
+    "logging-f-string", # G004
 
-    "string-or-bytes-too-long",     # PYI053: a rule for stub files
-    "numeric-literal-too-long",     # PYI054: a rule for stub files
-    "banned-module-level-imports",  # TID253: it has no effect without a list of banned modules
-    "try-except-in-loop",           # PERF203
+    "string-or-bytes-too-long", # PYI053: a rule for stub files
+    "numeric-literal-too-long", # PYI054: a rule for stub files
+    "banned-module-level-imports", # TID253: it has no effect without a list of banned modules
+    "try-except-in-loop", # PERF203
 
     # The size and complexity of a function have no limit here (`C90` is off for the same reason).
-    "too-many-public-methods",            # PLR0904
-    "too-many-return-statements",         # PLR0911
-    "too-many-branches",                  # PLR0912
-    "too-many-arguments",                 # PLR0913
-    "too-many-locals",                    # PLR0914
-    "too-many-statements",                # PLR0915
-    "too-many-boolean-expressions",       # PLR0916
-    "too-many-positional-arguments",      # PLR0917
-    "too-many-nested-blocks",             # PLR1702
-    "too-many-statements-in-try-clause",  # PLW0717
+    "too-many-public-methods", # PLR0904
+    "too-many-return-statements", # PLR0911
+    "too-many-branches", # PLR0912
+    "too-many-arguments", # PLR0913
+    "too-many-locals", # PLR0914
+    "too-many-statements", # PLR0915
+    "too-many-boolean-expressions", # PLR0916
+    "too-many-positional-arguments", # PLR0917
+    "too-many-nested-blocks", # PLR1702
+    "too-many-statements-in-try-clause", # PLW0717
 
     # These rules ask for a custom exception class or a helper function.
     # That is an abstraction that comes too early — see memory/dos-and-donts.md.
-    "raise-vanilla-args",  # TRY003
-    "raise-within-try",    # TRY301
+    "raise-vanilla-args", # TRY003
+    "raise-within-try", # TRY301
 ]
 
 # Exceptions for single files. Give each one a comment with its reason. After
 # six months, an ignore with no reason looks the same as a mistake.
 [lint.per-file-ignores]
-#   "tests/**" = ["assert", "magic-value-comparison"]   # S101, PLR2004: pytest uses `assert`, and tests compare with literal values
+"**/tests/**" = ["assert"] # S101: pytest uses `assert`
 #   "path/to/entrypoint.py" = ["missing-type-function-argument"]   # ANN001: script entry point, argv has no type
 #   "path/to/generators/*.py" = ["magic-value-comparison"]   # PLR2004: the numeric constants are the content of these files
 
 # Google-style docstrings. This convention also settles the two pairs of rules
-# that conflict: D203/D211 and D212/D213. It also turns off the section rules
+# that conflict: D203/D211 and D212/D213. It also deactivates the section rules
 # that apply only to the numpy style.
 [lint.pydocstyle]
 convention = "google"
@@ -210,8 +210,8 @@ split-on-trailing-comma = false
 
 [format]
 # A trailing comma does not keep a construct on many lines: when it fits in
-# the line width, the formatter joins it into one line. Prettier
-# (`objectWrap: collapse`), rustfmt and the Dart formatter do the same.
+# the line width, the formatter joins it into one line. Biome
+# (`expand: never`), rustfmt and the Dart formatter do the same.
 skip-magic-trailing-comma = true
 # The same line ending as .gitattributes.
 line-ending = "lf"

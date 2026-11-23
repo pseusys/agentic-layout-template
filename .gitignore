@@ -1,3 +1,5 @@
 # The tool caches that the commands in memory/commands.md produce.
 .ruff_cache/
+.mypy_cache/
+.pytest_cache/
 __pycache__/

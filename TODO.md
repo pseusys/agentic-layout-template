@@ -5,7 +5,7 @@ Settled decisions are in [`CHANGELOG.md`](CHANGELOG.md) for what was done, with 
 Decisions not to do something are in [`memory/rejected-ideas.md`](memory/rejected-ideas.md), also with the evidence.
 
 Each item gives **What / How / Why**, so that a later agent can act on it without the conversation that produced it.
-If you add an item and cannot fill in all three, the item is not ready yet.
+If you add an item and cannot write all three, the item is not ready yet.
 
 ## The tiers
 

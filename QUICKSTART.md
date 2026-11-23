@@ -156,6 +156,7 @@ This is all of the adaptation:
 5. **`memory/coding-guidelines.md`**: delete the sections for languages that this project does not use, and add a section for each missing language.
    Then fill the linter table.
    Also put the command of each remaining row in `memory/commands.md`, and set its `Status` to show if CI runs it now.
+   Then suggest to the user each tool in *Optional linters* that matches the files or the risks of the project.
 6. **`memory/dos-and-donts.md`**: the house rules.
    The code and documentation sections are mostly ready.
    The evidence section needs the answers of this project, and you delete most of it if success is qualitative.
@@ -175,7 +176,7 @@ An entry that you write before then sounds correct, but it does not survive the 
 The value of the layout is that every "because" clause is real.
 An invented clause is worse than an empty section.
 People quote it and act on it.
-When they find out that it is not true, they also do not trust the true entries next to it any more.
+When they find that it is not true, they also do not trust the true entries next to it any more.
 
 If you do not know an answer, do one of three things: ask, mark the text clearly as not checked, or keep the placeholder.
 All three are correct.
@@ -232,10 +233,13 @@ Run the script first, because it checks most of this list automatically:
 python memory/scripts/verify_memory.py --strict
 ruff check --config memory/scripts/ruff.toml memory/scripts/
 ruff format --check --config memory/scripts/ruff.toml memory/scripts/
+pipx run mypy --strict memory/scripts
+pipx run pytest memory/scripts
+pipx run typos
 python memory/scripts/check_ste.py
 ```
 
-The lint workflow runs these four commands too, so a pass here is also a pass of these checks in CI.
+The lint workflow runs these seven commands too, so a pass here is also a pass of these checks in CI.
 
 Then check by hand what the script cannot check:
 
@@ -276,7 +280,7 @@ Also report which documents the project does not need yet in your opinion, and w
 **Skip this phase only if the repository was empty before this layout came.**
 Everything that people wrote before it did not follow these rules, so it disagrees with them until somebody checks it.
 
-Compare the existing content with the rules that you filled in: [`memory/coding-guidelines.md`](memory/coding-guidelines.md) for each language, and the workflow and documentation rules in [`memory/dos-and-donts.md`](memory/dos-and-donts.md).
+Compare the existing content with the rules that you wrote: [`memory/coding-guidelines.md`](memory/coding-guidelines.md) for each language, and the workflow and documentation rules in [`memory/dos-and-donts.md`](memory/dos-and-donts.md).
 First, ask the user about each fact that changes what a conflict is.
 For example: which paths are vendored, generated or frozen, and which rules they already want an exception for.
 One group of questions before the audit costs less than an audit with wrong assumptions.
