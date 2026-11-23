@@ -236,10 +236,12 @@ ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 pipx run mypy --strict memory/scripts
 pipx run pytest memory/scripts
 pipx run typos
+npx markdownlint-cli2 "**/*.md"
+npx @biomejs/biome@2.6.8 ci .
 python memory/scripts/check_ste.py
 ```
 
-The lint workflow runs these seven commands too, so a pass here is also a pass of these checks in CI.
+The lint workflow runs these nine commands too, so a pass here is also a pass of these checks in CI.
 
 Then check by hand what the script cannot check:
 

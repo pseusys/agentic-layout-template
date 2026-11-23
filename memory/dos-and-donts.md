@@ -124,7 +124,7 @@ A deleted doc needs the same three edits in reverse.
 python memory/scripts/verify_memory.py
 ```
 
-It checks the links, both indexes, and the Markdown rules below.
+It checks the links, both indexes, and the rule of one sentence per line.
 Structural problems make the run fail; style problems only give warnings, unless you add `--strict`.
 `--fix` splits lines that have more than one sentence, in place, before you check.
 
@@ -132,12 +132,11 @@ Structural problems make the run fail; style problems only give warnings, unless
 Exempt that path instead with `--style-exempt '<glob>'`, which you can repeat; all other files stay checked.
 
 **DO enforce the checks with a tool, not with a habit.**
-A pre-commit hook (`python memory/scripts/verify_memory.py --quiet`) or one CI step keeps the rules true after the first weeks.
+A pre-commit hook (`python memory/scripts/verify_memory.py --quiet` and `npx markdownlint-cli2 "**/*.md"`) or one CI step keeps the rules true after the first weeks.
 
-The full set of rules is in [`../.markdownlint.jsonc`](../.markdownlint.jsonc), for editors and for `markdownlint-cli2` if this project has Node.
+All other Markdown rules are in [`../.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc), for editors and for `markdownlint-cli2`, which CI runs.
 It sets `default: true`, so a new markdownlint version can add a rule and make a build fail that passed the day before.
 That is intentional: obey the new rule, and do not pin the old version.
-`verify_memory.py` enforces the most important rules, with no dependencies at all.
 These rules are useful to know without the config:
 
 - ATX headings (`##`), never underlines

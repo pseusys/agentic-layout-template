@@ -10,19 +10,19 @@ permissions:
 on:
   push:
     paths:
-      - 'memory/**'
-      - '**.md'
-      - '.markdownlint.jsonc'
-      - '.github/workflows/**'
-      - '.github/actionlint.yaml'
-      - '.github/scripts/**'
-      - '.yamllint.yaml'
-      - '.jsonlintrc.yaml'
-      - '**.yaml'
-      - '**.yml'
-      - '**.json'
-      - '**.jsonc'
-      - '**.toml'
+      - "memory/**"
+      - "**.md"
+      - ".markdownlint-cli2.jsonc"
+      - ".github/workflows/**"
+      - ".github/actionlint.yaml"
+      - ".github/scripts/**"
+      - ".github/zizmor.yaml"
+      - ".taplo.toml"
+      - "**.yaml"
+      - "**.yml"
+      - "**.json"
+      - "**.jsonc"
+      - "**.toml"
 
 # PLACEHOLDER: replace `main` below with the default branch of this repository.
 # Runs on the default branch are not cancelled. A push to another branch
@@ -66,38 +66,32 @@ jobs:
         shell: bash
         run: pipx run taplo fmt --check
 
-      # yamllint checks the syntax and layout of every YAML file; actionlint
-      # above checks what the workflows mean. .yamllint.yaml prevents conflicts
-      # between the two.
-      - name: Lint YAML 🧾
+      # The syntax, the format and the duplicate keys of every JSON and YAML
+      # file; actionlint above checks what the workflows mean. The options are
+      # in biome.jsonc, and its $schema has the same version as this command.
+      - name: Lint JSON and YAML 🧾
         shell: bash
-        run: pipx run yamllint --strict .
-
-      # Syntax, comments and duplicate keys of every JSON file; the file list
-      # is in .jsonlintrc.yaml.
-      - name: Lint JSON 🔣
-        shell: bash
-        run: npx --yes @prantlf/jsonlint@16
+        run: npx --yes @biomejs/biome@2.6.8 ci .
 
       - name: Lint markdown 📝
         uses: DavidAnson/markdownlint-cli2-action@v19
         with:
-          globs: '**/*.md'
+          globs: "**/*.md"
 
       - name: Setup Python 🐍
         uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
       - name: Lint automation scripts 📜
         uses: astral-sh/ruff-action@v3
         with:
-          args: 'check --config memory/scripts/ruff.toml memory/scripts'
+          args: "check --config memory/scripts/ruff.toml memory/scripts"
 
       - name: Check the format of automation scripts 🎨
         uses: astral-sh/ruff-action@v3
         with:
-          args: 'format --check --config memory/scripts/ruff.toml memory/scripts'
+          args: "format --check --config memory/scripts/ruff.toml memory/scripts"
 
       - name: Type-check automation scripts 🔎
         shell: bash

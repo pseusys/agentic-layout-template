@@ -1,0 +1,66 @@
+// markdownlint-cli2 configuration: the Markdown house rules for this repository.
+//
+// Editors read it, and `markdownlint-cli2` reads it locally and in CI:
+//
+//     npx markdownlint-cli2 "**/*.md"
+//
+// `memory/scripts/verify_memory.py` does only the checks that a config cannot
+// express: link resolution, the agreement of the indexes with the files, and one
+// sentence per line. All other Markdown rules are here, and only here.
+{
+  // Skip each path that git ignores: node_modules/, a Python venv or a build
+  // cache. They hold Markdown files that this project does not own, and "every
+  // rule on" below gives warnings for them that nobody can fix.
+  "gitignore": true,
+
+  "config": {
+    // Every rule is on, also the rules that later markdownlint releases add. That
+    // is intentional: a new rule shows as work, and it does not stay hidden. It
+    // also means that an upgrade can make a build fail that passed the day before.
+    // So set the important styles (below), and do not depend on "consistent".
+    "default": true,
+
+    // Tables: one space on each side of a pipe, and delimiter rows as `| --- |`.
+    "MD060": { "style": "compact" },
+
+    // Here the sentence is the unit of a line, so a line is as long as its
+    // sentence. See "Documentation" in memory/dos-and-donts.md for the reason.
+    "MD013": false,
+
+    // Makefile recipes use tabs, because Make rejects spaces there. CSharpier,
+    // ktlint and Spotless indent MSBuild XML, Kotlin and the Eclipse formatter
+    // config with tabs, so the examples show them with tabs.
+    "MD010": { "ignore_code_languages": ["makefile", "xml", "kotlin"] },
+
+    // Placeholders look like <angle-bracket-slots>, and a linter cannot tell them
+    // from inline HTML.
+    "MD033": false,
+
+    // In the knowledge base, the same section name under different parents is
+    // intentional (several docs have their own "Commands" or "Method").
+    "MD024": { "siblings_only": true },
+
+    // Entries in CHANGELOG.md and rejected-ideas.md start with a bold label
+    // ("**Idea.**", "**What was tried.**") and prose directly after it. This is
+    // intentional: it is easy to scan, and it needs no heading level for each
+    // entry. A linter cannot tell it from emphasis that is used as a heading.
+    "MD036": false,
+
+    "MD003": { "style": "atx" },
+    "MD004": { "style": "dash" },
+    "MD007": { "indent": 2 },
+    "MD009": { "br_spaces": 0 },
+    "MD012": { "maximum": 1 },
+    "MD022": true,
+    "MD029": { "style": "ordered" },
+    "MD031": true,
+    "MD032": true,
+    "MD035": { "style": "---" },
+    "MD040": true,
+    "MD046": { "style": "fenced" },
+    "MD048": { "style": "backtick" },
+    "MD047": true,
+    "MD049": { "style": "asterisk" },
+    "MD050": { "style": "asterisk" }
+  }
+}

@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yamllint, jsonlint, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
 
 This file says how to write code here, for each language.
 The workflow rules (what to edit, when to make an abstraction, what to run again) are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -126,28 +126,20 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
 
 <!-- DELETE THIS SECTION if the project has no TypeScript or JavaScript. -->
 
-There are no TypeScript or JavaScript files here yet, so there is no Biome config either — see *No config for a language nobody writes* below.
-When the first one is added, create `biome.jsonc` at the root of that project, with only the changes to the Biome defaults:
+Biome already lints the JSON and YAML files — see *YAML and JSON* below.
+Its config is [`../biome.jsonc`](../biome.jsonc), at the root of the repository.
+There are no TypeScript or JavaScript files here yet, so that config has no keys for them.
+See *No config for a language nobody writes* below.
+When the first one is added, add the `javascript` key to `biome.jsonc`, and replace its `linter` key with this one, which keeps the YAML rule:
 
 ```jsonc
-{
-  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
-  // Skip each file that git ignores, for example the build output.
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  // Other linters own these formats: see memory/coding-guidelines.md.
-  "files": { "includes": ["**", "!**/*.json", "!**/*.jsonc", "!**/*.yaml", "!**/*.yml", "!**/*.md"] },
-  // 320 is the maximum width. "never" joins an object or an array into one line when it fits.
-  "formatter": { "lineWidth": 320, "expand": "never" },
-  // Biome always formats this file, and JSON here is indented with spaces.
-  "json": { "formatter": { "indentStyle": "space" } },
   "javascript": { "formatter": { "trailingCommas": "none", "arrowParentheses": "asNeeded", "bracketSameLine": true } },
-  "linter": { "rules": { "style": { "noMagicNumbers": "error", "useImportsFirst": "error" }, "performance": { "noNamespaceImport": "error" } } }
-}
+  "linter": { "rules": { "nursery": { "noDuplicateMapKeys": "error" }, "style": { "noMagicNumbers": "error", "useImportsFirst": "error" }, "performance": { "noNamespaceImport": "error" } } }
 ```
 
 - **Formatted and linted with Biome**: TypeScript, JavaScript and CSS.
-  Install it in the project with `npm install --save-dev --save-exact @biomejs/biome`, and keep the version in `$schema` the same as the installed version.
-  `npx biome ci .` checks the format and the lint rules, and `npx biome check --write .` applies the fixes.
+  The commands are the same as for JSON and YAML: `npx @biomejs/biome@2.6.8 ci .` checks, and `npx @biomejs/biome@2.6.8 check --write .` applies the fixes.
+  When the project has a `package.json`, also install the same version with `npm install --save-dev --save-exact @biomejs/biome@2.6.8`, so that editors use it.
   Biome replaces both Prettier and ESLint — see [`rejected-ideas.md`](rejected-ideas.md).
 - **The config activates three rules for the rules of *Everywhere***.
   They are `noMagicNumbers` for named constants, `useImportsFirst` for imports at the top, and `noNamespaceImport` for imports of single names.
@@ -158,9 +150,6 @@ When the first one is added, create `biome.jsonc` at the root of that project, w
   A property name has quotes only where it needs them, because Biome cannot quote all the names of an object when one name needs quotes.
 - **HTML is linted, but not formatted.**
   The HTML formatter of Biome is experimental, and it needs `html.experimentalFullSupportEnabled` and `html.formatter.enabled`.
-- **Biome does not format Markdown, YAML or JSON here**, so `files.includes` excludes them.
-  Its Markdown formatter pads the table columns and writes `_` for emphasis, against the Markdown rules in [`../.markdownlint.jsonc`](../.markdownlint.jsonc).
-  YAML and JSON have their own linters — see *YAML and JSON* below.
 - **Compiler strictness applies in addition to Biome**: `strict: true`, and the stricter flags that this project activates.
   Biome checks only a few rules that need types, so the compiler is the tool that finds type errors.
   `forceConsistentCasingInFileNames` and `isolatedModules` are always on.
@@ -531,6 +520,10 @@ comments:
   `ktlint --format` fixes most findings, and `detekt --config detekt.yml --build-upon-default-config` runs the analysis.
   The `complexity` rule set and `ReturnCount` are off for the same reason as the Python complexity limits.
   `MagicNumber` and `ForbiddenComment` stay on, because they enforce "named constants" and "no `TODO` comments".
+  <!-- detekt 2.0 runs the ktlint rules itself, through its ktlint wrapper (`dev.detekt:detekt-rules-ktlint-wrapper`).
+  Then ktlint is not necessary, by the rule of one tool for each language in *Linters* below.
+  On 2026-11-23, detekt 2.0 is only an alpha release, and the stable detekt 1.23.8 wraps an older ktlint release.
+  When detekt 2.0 is stable, replace ktlint with the wrapper. -->
 - **Change an object with one chain of calls, not with one statement for each change.**
   Use a chain of collection operations (`filter`, `map`, `fold`), `copy()` of a data class, or a scope function (`apply`, `also`, `let`).
   Then the result is one value, and no reader sees the object in a state between two changes.
@@ -771,8 +764,12 @@ ignored:
 ## Markdown
 
 - **One sentence per line, and no line wrap at a fixed column.**
-- **Linted with `markdownlint` and `verify_memory.py`, and checked for STE with `check_ste.py`.**
+- **Linted with `markdownlint`**, configured in [`../.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc).
+  Of the style rules, `verify_memory.py` checks only one sentence per line, because markdownlint cannot check it.
+  `check_ste.py` checks the STE rule.
   The full set of rules and their reasons are in [`dos-and-donts.md`](dos-and-donts.md).
+- **Biome does not format Markdown**, and `biome.jsonc` excludes it.
+  The Markdown formatter of Biome pads the table columns and writes `_` for emphasis, against the rules in `.markdownlint-cli2.jsonc`.
 
 ## LaTeX
 
@@ -820,19 +817,18 @@ noAdditionalIndent:
 ## YAML and JSON
 
 YAML and JSON here are configuration: the CI workflows and the linter configs.
-Biome does not format them here — see *TypeScript and JavaScript* above.
 
+- **Formatted and linted with Biome**, configured in [`../biome.jsonc`](../biome.jsonc).
+  `npx @biomejs/biome@2.6.8 ci .` checks the syntax, the format and the lint rules, and `npx @biomejs/biome@2.6.8 check --write .` applies the fixes.
+  Keep the version in the command, in the lint workflow and in `$schema` the same.
 - **Indent with spaces.**
-  YAML requires spaces, and JSON uses the same style.
-  `yamllint` enforces this for YAML; no linter enforces it for JSON.
-- **YAML is linted with `yamllint`**, configured in [`../.yamllint.yaml`](../.yamllint.yaml).
-  It checks the syntax and the layout, and `actionlint` checks what a workflow means, so the two run together on the workflows.
-  The config changes the three default rules that conflict with workflows.
-  `document-start` is off, `truthy` does not check keys (the trigger key `on:`), and `line-length` permits 1000.
-- **JSON is linted with `jsonlint`** from the npm package `@prantlf/jsonlint`, configured in [`../.jsonlintrc.yaml`](../.jsonlintrc.yaml): syntax, comments and duplicate keys.
-  It does not look for its config in a parent directory, so run it from the root of the repository.
-  Its format check (`--check`) puts each object member on its own line, against the rule "join when it fits".
-  So the config does not activate it.
+  YAML requires spaces, and the config gives JSON the same style.
+- **Comments only in a `.jsonc` file.**
+  Biome rejects a comment in a `.json` file, except in the files whose tools accept comments, such as `tsconfig.json`.
+- **No duplicate keys.**
+  A default rule finds them in JSON, and the config activates `noDuplicateMapKeys` for YAML, because that rule is in the nursery group.
+  Biome does not check the YAML 1.1 booleans (`yes`, `no`, `on`, `off`) or octal numbers.
+- **`actionlint` checks what a workflow means** — see *GitHub Actions* below; Biome checks only the YAML.
 
 ## TOML
 
@@ -876,7 +872,7 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
 - **Linted with `actionlint`**, configured in [`../.github/actionlint.yaml`](../.github/actionlint.yaml).
   It also runs `shellcheck` on each `run:` block.
   That is the second reason why a long `run:` block belongs in [`../.github/scripts/`](../.github/scripts/).
-  `yamllint` also lints the workflows, for syntax and layout — see *YAML and JSON* above.
+  Biome also checks the workflows as YAML files — see *YAML and JSON* above.
 - **Audited with `zizmor`**, configured in [`../.github/zizmor.yaml`](../.github/zizmor.yaml): script injection from untrusted input, credentials that stay on disk, and permissions that are too broad.
   By default, zizmor asks for a commit hash in each `uses:`, so the config accepts a major tag, as the pin rule above asks.
   In CI, the `GH_TOKEN` variable activates the audits that read the GitHub API, for example the audit for actions with known vulnerabilities.
@@ -912,8 +908,8 @@ All other rows are `not yet enforced`, and they name the `TODO.md` item that wil
 | All files | `typos` | `_typos.toml`, created with the first false finding | `typos` | enforced (CI) |
 | Python | `ruff` (check and format), `mypy --strict` | [`scripts/ruff.toml`](scripts/ruff.toml), or one config shared by all Python projects; `[tool.mypy]` in `pyproject.toml` for the code of the project | `ruff check --config memory/scripts/ruff.toml memory/scripts/`, `ruff format --check --config memory/scripts/ruff.toml memory/scripts/` and `mypy --strict memory/scripts` | enforced (CI) |
 | Dart/Flutter | `flutter_lints` or `lints/recommended`, `dart format` | `analysis_options.yaml`, shared from the parent directory | <!-- PLACEHOLDER: `flutter analyze` / `dart analyze` and `dart format --set-exit-if-changed .`, from the directory of each package --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| TypeScript/JavaScript | Biome | `biome.jsonc`, created with the first file | `npx biome ci .` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
-| Markdown | `markdownlint`, `verify_memory.py`, `check_ste.py` | [`../.markdownlint.jsonc`](../.markdownlint.jsonc) | `python memory/scripts/verify_memory.py --strict` and `python memory/scripts/check_ste.py` | enforced (CI); STE findings are warnings |
+| TypeScript/JavaScript | Biome | [`../biome.jsonc`](../biome.jsonc), with the keys for TypeScript added with the first file | `npx @biomejs/biome@2.6.8 ci .` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
+| Markdown | `markdownlint`, `verify_memory.py` (one sentence per line), `check_ste.py` | [`../.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc) | `npx markdownlint-cli2 "**/*.md"`, `python memory/scripts/verify_memory.py --strict` and `python memory/scripts/check_ste.py` | enforced (CI); STE findings are warnings |
 | Rust | `clippy`, `rustfmt` | `.clippy.toml`, `.rustfmt.toml` | <!-- PLACEHOLDER: the command, with the feature flags --> | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Kotlin | `ktlint`, `detekt` | `.editorconfig`, `detekt.yml`, created with the first file | `ktlint` and `detekt --config detekt.yml --build-upon-default-config` (or the Gradle task `detektMain`) | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | C# | CSharpier, .NET analyzers | `.csharpierrc.json`, `Directory.Build.props`, `.editorconfig`, created with the first file | `dotnet csharpier check .` and `dotnet build` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
@@ -929,8 +925,7 @@ All other rows are `not yet enforced`, and they name the `TODO.md` item that wil
 | Makefile | `checkmake` | `checkmake.ini`, found without a setting | `checkmake Makefile` | not yet enforced — no Makefile here yet |
 | Dockerfile | `hadolint` | `.hadolint.yaml`, created with the first file | `hadolint $(git ls-files '*Dockerfile*')` | not yet enforced — no Dockerfile here yet |
 | Docker Compose | `docker compose config` | — | `docker compose -f <file> config --quiet`, for each combination of files | not yet enforced — no Compose file here yet |
-| YAML | `yamllint` | [`../.yamllint.yaml`](../.yamllint.yaml) | `yamllint --strict .` | enforced (CI) |
-| JSON | `jsonlint` (`@prantlf/jsonlint`) | [`../.jsonlintrc.yaml`](../.jsonlintrc.yaml) | `npx @prantlf/jsonlint@16` | enforced (CI) |
+| YAML and JSON | Biome | [`../biome.jsonc`](../biome.jsonc) | `npx @biomejs/biome@2.6.8 ci .` | enforced (CI) |
 | TOML | `taplo` | [`../.taplo.toml`](../.taplo.toml) | `taplo fmt --check` | enforced (CI) |
 | GitHub Actions | `actionlint`, `zizmor` | [`../.github/actionlint.yaml`](../.github/actionlint.yaml), [`../.github/zizmor.yaml`](../.github/zizmor.yaml) | `actionlint` and `zizmor .` | enforced (CI) |
 
@@ -956,8 +951,8 @@ When you adapt the layout, suggest each tool that matches the files or the risks
 When several projects use the same language, keep one config for all of them: in their common parent directory, or in one of the projects.
 The other projects refer to it, so that a change occurs in one place.
 
-- `ruff`, Biome, `golangci-lint`, `rustfmt`, `clang-format`, `clang-tidy`, `ktlint`, CSharpier, MSBuild (`Directory.Build.props`), `shellcheck`, `yamllint` and the Dart analyzer find a config in a parent directory without help.
-- `detekt`, `jsonlint` and `latexindent` do not: give `detekt` its config with `--config`, and run `jsonlint` and `latexindent` from the directory that holds their config.
+- `ruff`, Biome, `golangci-lint`, `rustfmt`, `clang-format`, `clang-tidy`, `ktlint`, CSharpier, MSBuild (`Directory.Build.props`), `shellcheck` and the Dart analyzer find a config in a parent directory without help.
+- `detekt` and `latexindent` do not: give `detekt` its config with `--config`, and run `latexindent` from the directory that holds its config.
 - A config in another project needs an explicit reference: `extend = "<path>"` in a `ruff.toml`, `extends` in a `tsconfig.json`, and `include:` in an `analysis_options.yaml`.
 
 ### No config for a language nobody writes

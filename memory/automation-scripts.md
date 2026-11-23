@@ -67,7 +67,7 @@ ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 
 | Script | What it does |
 | --- | --- |
-| [`scripts/verify_memory.py`](scripts/verify_memory.py) | Checks that the internal links resolve, that the two indexes agree with the files on disk, and that the Markdown house rules are obeyed. Run it before you commit a documentation change. |
+| [`scripts/verify_memory.py`](scripts/verify_memory.py) | Checks that the internal links resolve, that the two indexes agree with the files on disk, and that each line of Markdown holds one sentence; markdownlint checks the other Markdown rules. Run it before you commit a documentation change. |
 | [`scripts/check_ste.py`](scripts/check_ste.py) | Checks the prose for four breaks of the STE rule: sentences with more than 25 words, contractions, words that this repository replaces, and phrasal verbs. Each finding gives its STE rule number. Its findings are warnings; `--strict` makes them errors. |
 | [`scripts/tests/`](scripts/tests/) | Not a script: the pytest tests of the scripts. Run them with `pipx run pytest memory/scripts`. |
 | [`scripts/ruff.toml`](scripts/ruff.toml) | Not a script: the lint config for this directory, and the worked example for `coding-guidelines.md`. |

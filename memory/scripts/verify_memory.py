@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the knowledge base and the Markdown house rules of the repository.
+"""Verify the knowledge base, and the rule of one sentence per line in Markdown.
 
 Checks, in order:
 
@@ -7,7 +7,7 @@ Checks, in order:
   2. index      memory/README.md lists each memory doc, and only real ones
   3. keywords   memory/keywords.md routes to each memory doc, and only real ones
   4. header     each memory doc has a *keywords:* line near its title
-  5. style      the Markdown rules from memory/dos-and-donts.md
+  5. style      one sentence on each line of Markdown; markdownlint checks the other rules
 
 Structural problems (1-4) are errors, and they make the run fail.
 Style problems (5) are warnings, unless you add --strict.
@@ -66,8 +66,6 @@ VENV_PREFIXES = ("venv", ".venv")
 MEMORY_DOC_DEPTH = 2
 # The number of lines at the start of a document that can hold its *keywords:* line.
 KEYWORDS_HEADER_LINES = 8
-# The number of blank lines that are permitted between blocks.
-MAX_CONSECUTIVE_BLANKS = 1
 
 EXIT_OK = 0
 EXIT_PROBLEMS = 1
@@ -77,7 +75,6 @@ LINK = re_compile(r"(?<!\!)\[[^\]]*\]\(([^)\s]+?)(?:#[^)]*)?\)")
 EXTERNAL_SCHEME = re_compile(r"^[a-z][a-z0-9+.-]*:", IGNORECASE)
 FENCE = re_compile(r"^\s*(?:```|~~~)")
 TABLE_ROW = re_compile(r"^\s*\|")
-SETEXT = re_compile(r"^\s*(=+|-{2,})\s*$")
 INLINE_CODE = re_compile(r"`[^`]*`")
 LEADING_EMPHASIS = re_compile(r"^\s*[*_]{1,2}")
 # A bullet, or an ordinal such as "3.", "2b.", "I1." or "A4.", at the start of a line.
@@ -266,7 +263,11 @@ def fix_sentence_breaks(root: Path, report: Report, exempt: list[str]) -> None:
 
 
 def check_style(root: Path, report: Report, exempt: list[str]) -> None:
-    """Check the Markdown rules that a linter with a config file cannot express, except in `exempt` paths."""
+    """Check the rule of one sentence per line in Markdown, except in `exempt` paths.
+
+    A linter with a config file cannot express this rule, because it needs a sentence split.
+    markdownlint checks all other Markdown rules.
+    """
     checked = 0
     exempted = 0
     for rel in markdown_files(root):
@@ -274,41 +275,14 @@ def check_style(root: Path, report: Report, exempt: list[str]) -> None:
             exempted += 1
             continue
         checked += 1
-        text = read(root, rel)
-        lines = text.splitlines()
-        if text and not text.endswith(NEWLINE):
-            report.warn(rel, "no newline at end of file")
-
         in_fence = False
-        blanks = 0
-        for number, line in enumerate(lines, start=1):
-            where = f"{rel}:{number}"
+        for number, line in enumerate(read(root, rel).splitlines(), start=1):
             if FENCE.match(line):
                 in_fence = not in_fence
-                blanks = 0
                 continue
-            if in_fence:
-                blanks = 0
-                continue
-
-            if line != line.rstrip():
-                report.warn(where, "trailing whitespace")
-            if "\t" in line:
-                report.warn(where, "tab character; use spaces")
-
-            if not line.strip():
-                blanks += 1
-                if blanks == MAX_CONSECUTIVE_BLANKS + 1:
-                    report.warn(where, f"more than {MAX_CONSECUTIVE_BLANKS} consecutive blank line")
-                continue
-            blanks = 0
-
-            if SETEXT.match(line) and number > 1 and lines[number - 2].strip():
-                report.warn(where, "setext heading; use # instead")
-
-            breaks = sentence_breaks(line)
+            breaks = [] if in_fence else sentence_breaks(line)
             if breaks:
-                report.warn(where, f"two sentences on one line (column {breaks[0]})")
+                report.warn(f"{rel}:{number}", f"two sentences on one line (column {breaks[0]})")
 
     report.ok(f"markdown style checked ({checked} files, {exempted} exempt)")
 

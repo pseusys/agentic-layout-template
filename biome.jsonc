@@ -1,0 +1,22 @@
+// Biome configuration for every JSON and YAML file in this repository.
+//
+//     npx @biomejs/biome@2.6.8 ci .
+//
+// Keep the version in this command, in .github/workflows/lint.yaml and in
+// $schema the same. When the first TypeScript, JavaScript or CSS file comes,
+// add its keys from memory/coding-guidelines.md.
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  // Skip each file that git ignores, for example the build output.
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  // markdownlint owns the Markdown files, because Biome pads the table columns
+  // and writes "_" for emphasis. Installed trees hold files that this
+  // repository does not own.
+  "files": { "includes": ["**", "!**/*.md", "!!**/node_modules", "!!**/venv*", "!!**/.venv*"] },
+  // 320 is the maximum width. "never" joins an object or an array into one line when it fits.
+  "formatter": { "lineWidth": 320, "expand": "never" },
+  // JSON here is indented with spaces, as YAML must be.
+  "json": { "formatter": { "indentStyle": "space" } },
+  // The rule for duplicate YAML keys is in the nursery group, so it is off by default.
+  "linter": { "rules": { "nursery": { "noDuplicateMapKeys": "error" } } }
+}

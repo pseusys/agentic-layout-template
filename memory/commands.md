@@ -52,7 +52,7 @@ This file holds each routine command, with the flags that people use.
 ```bash
 <cheap-check>                          # runs in seconds; run it after each edit
 <full-test-suite>                      # run it before you commit
-python memory/scripts/verify_memory.py # docs: links, indexes, markdown rules
+python memory/scripts/verify_memory.py # docs: links, indexes, one sentence per line
 ```
 
 ## Lint
@@ -71,9 +71,8 @@ actionlint                                                              # workfl
 pipx run zizmor .                                                       # security of the workflows
 pipx run typos                                                          # spelling in every file
 pipx run taplo fmt --check                                              # every TOML file: format; remove --check to apply it
-yamllint --strict .                                                     # every YAML file: syntax and layout
-npx @prantlf/jsonlint@16                                                # every JSON file: syntax, comments, duplicate keys
-npx markdownlint-cli2 "**/*.md"                                         # markdown, if Node is available
+npx @biomejs/biome@2.6.8 ci .                                           # every JSON and YAML file: syntax, format, duplicate keys; "check --write" fixes
+npx markdownlint-cli2 "**/*.md"                                         # every Markdown file: all style rules except one sentence per line
 python memory/scripts/check_ste.py                                      # STE: long sentences, contractions, replaced words, phrasal verbs
 <project-linters>                                                       # one line for each language in use
 ```
