@@ -157,4 +157,5 @@ Each change here has no effect in production until the next deploy, so **do not 
   WHY: "decide if we do this at all" and "do this" are different steps.
   When they stay separate, no agent starts half of a strategic change that nobody agreed to.
   Each item ends with the question that the owner must answer.
+  An item that needs more than one paragraph links to its `memory/proposal-<slug>.md` — see the growth table in `memory/README.md`.
 -->

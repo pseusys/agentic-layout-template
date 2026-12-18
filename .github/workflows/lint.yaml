@@ -18,6 +18,7 @@ on:
       - ".github/scripts/**"
       - ".github/zizmor.yaml"
       - ".taplo.toml"
+      - ".gitignore"
       - "**.yaml"
       - "**.yml"
       - "**.json"
@@ -43,8 +44,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # It also runs shellcheck on each `run:` block, so a `run:` block that is
-      # longer than one command belongs in .github/scripts/.
+      # It also runs shellcheck on each `run:` block. A `run:` block holds a
+      # reasonably short command line; other code belongs in .github/scripts/.
       - name: Lint workflows 🧪
         uses: raven-actions/actionlint@v2
 
@@ -113,6 +114,12 @@ jobs:
       - name: Check the STE rules 🔤
         shell: bash
         run: python memory/scripts/check_ste.py --github
+
+      # Keep this step last, and end each new job with it. It fails when a step
+      # above made a file that .gitignore does not list, and it prints that file.
+      - name: Check that git ignores each file that the tools made 🧹
+        shell: bash
+        run: test -z "$(git status --porcelain --untracked-files=all | tee /dev/stderr)"
 
 # PLACEHOLDER: add a job for each language of this project, from the linter
 # table in memory/coding-guidelines.md. Give each job its own `paths` scope, so

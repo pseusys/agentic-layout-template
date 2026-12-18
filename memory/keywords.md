@@ -49,8 +49,11 @@ If two rows match, read both; if no row matches, read nothing more and continue.
 | how does it work, why does it do that, the logic, the flow, config semantics, source of truth | [`core-mechanics.md`](core-mechanics.md) |
 | workflow, commit, refactor, is this ok to change, review, evidence | [`dos-and-donts.md`](dos-and-donts.md) |
 | wording, writing style, STE, simplified english, plain language, commit message, comment text, check_ste | [`dos-and-donts.md`](dos-and-donts.md) |
-| style, lint, formatting, formatter, type hints, docstring, imports, naming, line length, ruff, clippy, flutter_lints, biome, c, c++, meson, clang-format, clang-tidy, java, spotless, kotlin, detekt, c#, csharpier, notebook, glsl, shader, vhdl, gofmt, golangci-lint, nasm, assembly, latex, yaml, json, makefile, typos, spelling, mypy, type check, toml, taplo, shfmt, protobuf, buf, docker compose | [`coding-guidelines.md`](coding-guidelines.md) |
+| style, lint, formatting, formatter, type hints, docstring, imports, naming, line length, code in a string, inline sql, embed, sql, sqlfluff, ruff, clippy, flutter_lints, biome, c, c++, meson, clang-format, clang-tidy, java, spotless, kotlin, detekt, c#, csharpier, notebook, glsl, shader, vhdl, gofmt, golangci-lint, nasm, assembly, latex, yaml, json, makefile, typos, spelling, mypy, type check, toml, taplo, shfmt, protobuf, buf, docker compose | [`coding-guidelines.md`](coding-guidelines.md) |
 | again, every time, repetitive, by hand, automate, script this | [`automation-scripts.md`](automation-scripts.md) |
+| long job, long run, checkpoint, resume, crash, hang, interrupted, restart, training run | [`coding-guidelines.md`](coding-guidelines.md) |
+| gitignore, dockerignore, untracked, cache, venv, lock file, new file appeared, compare results, reproduce a number | [`dos-and-donts.md`](dos-and-donts.md) |
+| project stops, close the project, shut down, write a proposal, change of direction | [`README.md`](README.md), the growth table |
 | ci, workflow, github actions, pipeline, build failed, red build, zizmor, secrets, gitleaks, codeql | [`coding-guidelines.md`](coding-guidelines.md) |
 | when did this change, who changed, regression, it used to, history | [`../CHANGELOG.md`](../CHANGELOG.md) and [`changelog-archive/`](changelog-archive/) |
 | what's next, roadmap, open work, what's left, backlog | [`../TODO.md`](../TODO.md) |

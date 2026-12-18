@@ -1,6 +1,6 @@
 # DO and DO NOT
 
-*keywords:* coding standards, conventions, workflow, markdown, linting, evidence, pre-registration
+*keywords:* coding standards, conventions, workflow, markdown, linting, evidence, pre-registration, provenance, same inputs, reproduce a number, subset, effect size, long jobs, gitignore, dockerignore, ignore, untracked, lock file
 
 <!-- PLACEHOLDER: add the terms of this project to the keywords line above. -->
 
@@ -45,6 +45,21 @@ Remove deleted code completely: no `# removed` markers, no re-exports, no `_old_
 **DO keep long explanations out of the code.**
 A docstring says what the code does, and it points to `memory/` for the reason.
 When you start a third paragraph, the text belongs in a doc file.
+
+**DO make each long job stop and resume.**
+A crash or a stop must not lose more than a few minutes of work.
+The rules are in *Long jobs: save, stop, resume* in [`coding-guidelines.md`](coding-guidelines.md).
+
+**DO ignore each file and directory that a tool makes.**
+When a path that you did not write appears in the tree, add it to `.gitignore` in the same step.
+For example: a cache, a build output, a test report, a virtualenv, a log, or a local setting of an editor or an agent.
+Write a pattern that also matches the variants of the name (`.venv*/`, not `.venv/`).
+Give the same paths to each tool that does not read `.gitignore`: `.dockerignore` for Docker, and `exclude` in `.taplo.toml` for taplo.
+Commit such a path only for a reason, and write the reason as a comment in `.gitignore`.
+For example, commit a lock file only when the project needs reproducible builds.
+CI fails when the checks leave a file that git does not ignore.
+*Because:* a path that is not ignored goes into the next commit of its directory and into the next `COPY . .` of an image.
+Also, a linter that reads it gives findings that nobody can fix: markdownlint read `.pytest_cache/` until its config used `.gitignore`.
 
 <!--
   PLACEHOLDER: the rule for constants that exist in more than one place.
@@ -167,11 +182,22 @@ Name the check that would fail if the change were wrong, and run that check.
   Another example is a green unit test for a path that only an end-to-end run uses.
 -->
 
+**DO check that two results come from the same inputs before you compare them.**
+The build, the data, the config and the version of the code must agree, or the difference shows nothing.
+If you cannot show that, write so next to the number.
+*Because:* a data set was built again after the training, which changed the split of the data.
+The validation scores went up by as much as 9.4 points, and nothing showed it.
+
+**DO commit the code that made each number that a doc quotes, and write its command next to the number.**
+Nobody can check a number that nobody can make again.
+*Because:* 15 analysis scripts that were never in git were deleted together with their outputs.
+Nobody can make again the numbers that the docs quote from them.
+
 <!--
   THE REST OF THIS SECTION APPLIES ONLY IF THE PROJECT MEASURES ITSELF WITH NUMBERS.
-  If success here is qualitative, keep only the three rules above and delete the rest.
+  If success here is qualitative, keep only the five rules above and delete the rest.
   An evidence section can be full of statistics rules for numbers that the repository does not produce.
-  Then people read it once and ignore it, also the three rules that did apply.
+  Then people read it once and ignore it, also the five rules that did apply.
 
   If the project measures itself, the prompts below are a start.
   Each one needs an incident of this project, and each one goes with a document that you create when the project needs it — see `README.md`.
@@ -183,6 +209,11 @@ Name the check that would fail if the change were wrong, and run that check.
 
   **DO repeat the test on an independent part of the data** before you act on a result for one segment.
     A split into two halves is the fast version.
+
+  **A SUBSET CAN RANK THE CANDIDATES; IT CANNOT GIVE THE SIZE OF AN EFFECT.**
+    Do not quote a size that you measured on a subset without the size on the full set next to it.
+    The subset that you choose first is usually the easy part of the data, so it makes the effect look larger.
+    Add the incident of this project, for example: "a gap of -4.24 points on 3 items became -1.28 points on 41 items".
 
   **DO NOT quote a measurement without its limits.**
     Give the size of the known optimism in one clause, and point to the place that measures it.

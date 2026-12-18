@@ -75,6 +75,7 @@ npx @biomejs/biome@2.6.8 ci .                                           # every 
 npx markdownlint-cli2 "**/*.md"                                         # every Markdown file: all style rules except one sentence per line
 python memory/scripts/check_ste.py                                      # STE: long sentences, contractions, replaced words, phrasal verbs
 <project-linters>                                                       # one line for each language in use
+git status --short                                                      # after all checks: empty, or a tool made a file that .gitignore does not list
 ```
 
 ## Commands whose output is easy to misread

@@ -63,6 +63,11 @@ Update the documentation in the same step as the change, not after step 9.
     **Working directory** is always <path>.
     **Runtime**: <version>, activated with <command>.
     **Secrets** are in <file>; load them with <command>.
+  ALSO a status line with a date, above the pipeline: `**Status (<YYYY-MM-DD>):** <the state>.`
+  For example: in development, live, paused, or closed.
+  WHY: an agent reads the code as a description of a running system, unless the first lines say something different.
+  When the project stops, the status line points to `memory/project-outcomes.md`, from the growth table in `memory/README.md`.
+  It also names each deleted path that older docs still name, because those docs do not say that the path is gone.
 -->
 
 ## Where to look next
@@ -123,22 +128,28 @@ Full index: [`memory/README.md`](memory/README.md).
 
 <!--
   PLACEHOLDER: the rules that cost the most when somebody breaks them in THIS project.
-  WHAT: an ordered list of five rules or fewer.
-  Rules 1-2 below apply to almost every project and can stay as they are; rules 3, 4 and 5 must come from this project.
+  WHAT: an ordered list of ten rules or fewer.
+  Rules 1-3 below apply to almost every project and can stay as they are; rules 4-10 must come from this project.
+  Delete each slot that this project does not fill.
   WHY: agents read a long list of rules too quickly.
-  The limit is five, and three real rules are better than five weak ones.
+  The limit is ten, and three real rules are better than ten weak ones.
   The full versions are in `memory/dos-and-donts.md`; this list is the part that an agent reads.
   SELECTION TEST: a rule goes here only if a break of it already caused a real cost, or can cause a permanent cost.
 -->
 
 1. **Edit before you add**: no early abstraction, no defensive code, no compatibility shims.
 2. **Long explanations go in `memory/`**, not in a docstring or in this file.
-3. <!-- PLACEHOLDER: the trust rule — the thing in this repository that people often accept as true, but must not.
+3. **Each long job can stop and resume**: it saves its state, stops cleanly on a signal, and the next run continues from the saved state.
+4. <!-- PLACEHOLDER: the trust rule — the thing in this repository that people often accept as true, but must not.
      A number, a config file, a status display, or a comment that is no longer true.
      Refer to the place that gives its limits. -->
-4. <!-- PLACEHOLDER: the evidence rule — what must be true before somebody acts on a finding, or says that a change is complete. -->
-5. <!-- PLACEHOLDER: the rule about what you must not do to the running system.
+5. <!-- PLACEHOLDER: the evidence rule — what must be true before somebody acts on a finding, or says that a change is complete. -->
+6. <!-- PLACEHOLDER: the rule about what you must not do to the running system.
      Delete it if nothing here runs all the time. -->
+7. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
+8. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
+9. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
+10. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
 
 The full versions of these rules are in [`memory/dos-and-donts.md`](memory/dos-and-donts.md).
 

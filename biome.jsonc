@@ -7,12 +7,12 @@
 // add its keys from memory/coding-guidelines.md.
 {
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
-  // Skip each file that git ignores, for example the build output.
+  // Skip each file that git ignores: the caches and the installed trees, which
+  // hold files that this repository does not own.
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   // markdownlint owns the Markdown files, because Biome pads the table columns
-  // and writes "_" for emphasis. Installed trees hold files that this
-  // repository does not own.
-  "files": { "includes": ["**", "!**/*.md", "!!**/node_modules", "!!**/venv*", "!!**/.venv*"] },
+  // and writes "_" for emphasis.
+  "files": { "includes": ["**", "!**/*.md"] },
   // 320 is the maximum width. "never" joins an object or an array into one line when it fits.
   "formatter": { "lineWidth": 320, "expand": "never" },
   // JSON here is indented with spaces, as YAML must be.

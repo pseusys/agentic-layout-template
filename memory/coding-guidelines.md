@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, code in a string, embed, include_str, go:embed, importlib.resources, #embed, sql, sqlfluff, gosec, long jobs, checkpoint, resume, autosave, heartbeat, supervisor, dockerignore, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
 
 This file says how to write code here, for each language.
 The workflow rules (what to edit, when to make an abstraction, what to run again) are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -65,8 +65,76 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
   A helper that only tests use is never in the sources that the tests check.
 - **Spelling is checked with `typos` in every file**, also in names, commands and file names.
   A false finding goes in `_typos.toml` at the root of the repository, which you create with the first false finding.
-- **Do not put generated content into code.**
-  Configuration, environment files and fixtures are separate template files, not string literals in a program.
+- **Never write code inside a string** — see *Code in its own file* below.
+- **Each long job can stop and resume** — see *Long jobs: save, stop, resume* below.
+
+## Code in its own file
+
+**Never write code inside a string.**
+SQL, shell, HTML, CSS, JavaScript, shaders and templates each go in their own file, with the extension of their language.
+A program that writes a file, for example a config, an environment file or a fixture, copies a template file.
+No linter, formatter or type checker reads code inside a string, so its errors occur only at run time.
+
+The rule covers the code that works as part of the project.
+Examples in the docs and in comments stay where they are.
+
+- **Put the file in a small directory next to the code that uses it.**
+  Name the directory for its role or its language: `sql/`, `templates/`, `shaders/`, `scripts/`.
+  One file holds one query, one template or one script.
+- **Lint each such file with the tools of its language.**
+  The first file of a new language needs the four parts of *A new language* in *Enforcement* below.
+  The parts are the rules, a row in the linter table, the command and a CI job.
+- **A reasonably short command line can stay inline**: in a `run:` step, a `RUN` instruction or a Makefile recipe.
+  Their linters check it: `actionlint` and `hadolint` run `shellcheck` on it.
+  A program starts a command with a list of arguments (`run(["git", "status"])`), never with a string for a shell.
+- **The program reads the file at run time, or the build embeds it**, as the table below shows.
+- **Ruff, golangci-lint and the .NET analyzers find some of these strings; for the other languages, the reviewer checks this rule.**
+  Ruff: `S602`, `S604` and `S605` find a shell command in a string, and `S608` finds SQL that the code builds from strings.
+  golangci-lint: `gosec` finds SQL built with `+` (`G202`), or built with `fmt.Sprintf` from outside input (`G201`).
+  .NET: `CA2100` reports a SQL command text that the code builds from a string argument.
+  No tool finds a constant query, template or script inside a string.
+
+| Language | How the code gets the file |
+| --- | --- |
+| Python | `files(__package__) / "sql" / "query.sql"`, then `.read_text()`, with `files` from `importlib.resources`; it also works in an installed wheel |
+| Rust | `include_str!("sql/query.sql")`: the compiler embeds the file |
+| Go | `//go:embed sql/query.sql` on a `string` variable, or `//go:embed sql` on an `embed.FS` |
+| C | `#embed "sql/query.sql"` in the initializer of a `char` array (C23, from GCC 15) |
+| C++ | `#embed` from C++26 (`cpp_std=c++26`); in C++23 it is an extension, which `-Wpedantic` with `werror` rejects |
+| Java and Kotlin | a file in `src/main/resources/`, read with `getResourceAsStream`; the build puts it in the JAR |
+| C# | `<EmbeddedResource Include="Sql/*.sql" />` in the project file, read with `GetManifestResourceStream` |
+| Dart and Flutter | Flutter: an `assets:` entry in `pubspec.yaml`, read with `rootBundle.loadString`; pure Dart: `Isolate.resolvePackageUri` gives the path of a file in the package |
+| TypeScript and JavaScript | Node: `readFile(new URL("./sql/query.sql", import.meta.url), "utf8")`; a Vite build: `import query from "./sql/query.sql?raw"` |
+| Shell | the script gives the file to its tool: `psql -f sql/query.sql`, `python3 scripts/step.py`; no heredoc with the code of another language |
+| GitHub Actions | `run: .github/scripts/<name>.sh`, or a composite action — see *GitHub Actions* below |
+| Dockerfile | `COPY` the script, then `RUN` it — see *Dockerfiles* below |
+| Makefile | the recipe calls the script — see *Makefiles* below |
+
+## Long jobs: save, stop, resume
+
+A job is long when a restart from the start loses more than approximately ten minutes of work.
+For example: a training run, the download of a data set, a batch conversion, or a long evaluation.
+**Each long job can stop at any moment, and the next run continues from where it stopped.**
+*Because:* a GPU error once hung a training run.
+The process logged the error and did not exit, and only a heartbeat showed that it had stopped.
+
+- **Save the state at a fixed interval and at each natural boundary**: every few minutes, and after each epoch, file, page or batch.
+  Write the state to a temporary file, then rename it over the old file.
+  Then a crash during the save keeps the last good state.
+- **Stop cleanly on a signal**: on `SIGINT` or `SIGTERM`, save the state and exit.
+  `docker stop` and `systemctl stop` send `SIGTERM`, and they kill the process when it does not exit in time.
+- **Resume by default**: a new run with the same config continues from the saved state.
+  A flag, for example `--fresh`, deletes the saved state first.
+- **The saved state holds a fingerprint of the run**: the config, the seed, and a hash or a summary of the input data.
+  A run with a different fingerprint refuses to resume, so that it does not continue the run of another config without a sign.
+- **A job over independent items records each finished item, and a restart skips it.**
+  When each item is short, this record is the whole state.
+- **A test stops the job in the middle, resumes it, and compares the result with a run that did not stop.**
+  Where the job is deterministic, the two results are identical.
+- **A job that can hang without an exit runs under a supervisor.**
+  The job touches a heartbeat file at a fixed interval.
+  The supervisor restarts the job when it exits with an error, or when the heartbeat is older than a limit.
+  A GPU driver or a network call can hang a process, and then no exit code comes.
 
 ## Python
 
@@ -637,6 +705,7 @@ version: "2"
 linters:
   enable:
     - godox
+    - gosec
     - mnd
   settings:
     godox:
@@ -645,6 +714,10 @@ linters:
         - FIXME
         - XXX
         - HACK
+    gosec:
+      includes:
+        - G201
+        - G202
 ```
 
 - **Standard idioms, no special style of this project.**
@@ -654,14 +727,17 @@ linters:
   Without a `formatters` section, `golangci-lint fmt` formats as `gofmt` does, and `gofmt` has no width setting, so it keeps long lines as they are.
 - **`godox` and `mnd` enforce two rules of *Everywhere***: no `TODO` comments, and named constants.
   `mnd` always permits 0 and 1, and it does not check test files.
+- **`gosec` runs only its two rules for SQL built from strings**, for *Code in its own file* above.
+  `G202` finds a query built with `+`.
+  `G201` finds a query built with `fmt.Sprintf`, but only when a part comes from outside input, for example `os.Args`.
 - **CI uses `golangci/golangci-lint-action@v9`**, with the golangci-lint release in `version:`, for example `v2.15`.
 
 ## GLSL
 
 <!-- DELETE THIS SECTION if the project has no shaders. -->
 
-- **A shader is in its own file, with its stage as the extension** (`.vert`, `.frag`, `.geom`, `.comp`), not in a string literal in other code.
-  `glslangValidator` gets the stage from the extension, and no tool can check a shader inside a string.
+- **A shader is in its own file, with its stage as the extension** (`.vert`, `.frag`, `.geom`, `.comp`), as *Code in its own file* above requires.
+  `glslangValidator` gets the stage from the extension.
 - **The first line is `#version`** (`#version 330 core`, or `#version 300 es` for WebGL 2).
   Without it, the validator uses an old version and rejects modern code.
 - **Validated with `glslangValidator <file>`.**
@@ -701,6 +777,33 @@ breaking:
 - **CI runs the three checks with `bufbuild/buf-action@v1` and `push: false`**, which needs no token for the Buf Schema Registry.
   On a push, the action compares with the commit before it; on a pull request, with the base branch.
 
+## SQL
+
+<!-- DELETE THIS SECTION if the project has no SQL. -->
+
+There are no SQL files here yet, so there is no `.sqlfluff` either — see *No config for a language nobody writes* below.
+When the first one is added, create `.sqlfluff` at the root of the repository, with this content:
+
+```ini
+[sqlfluff]
+dialect = postgres
+templater = placeholder
+max_line_length = 1000
+
+[sqlfluff:templater:placeholder]
+param_style = colon
+```
+
+- **Each query is a `.sql` file in the `sql/` directory of the code that runs it**, as *Code in its own file* above requires.
+  The values go in as parameters of the driver (`:name`), never as text joined into the query.
+- **Linted and formatted with `sqlfluff`**: `sqlfluff lint` checks, and `sqlfluff fix` applies the fixes.
+- **`dialect` names the database of the project**, for example `postgres`, `sqlite`, `mysql` or `bigquery`.
+  Each dialect has its own parser, and a wrong dialect rejects valid code.
+- **`param_style` names the parameter style of the driver**: `colon` for `:name`, `question_mark` for `?`, `dollar` for `$1`.
+  The `placeholder` templater replaces the parameters before the parse, so that `sqlfluff` can read the query.
+- **A query has one clause on each line, by the default layout rules of `sqlfluff`.**
+  That is an exception to "long lines", as *Everywhere* permits where the linter requires it; the width 1000 applies only to the length of a line.
+
 ## Shell
 
 <!-- DELETE THIS SECTION if the project has no shell scripts. -->
@@ -726,7 +829,8 @@ enable=all
   Use it instead of a directory of short shell scripts, and reach the targets of a subproject from the root with `make -C <dir> <target>`.
 - **`help` is the default goal**, and it lists each target that a user must call.
 - **Recipes are bash**, with `SHELL`, `.SHELLFLAGS`, `.ONESHELL:` and `.DEFAULT_GOAL := help` at the top of the file.
-  Simple shell code in a recipe is correct; more complex code belongs in a script that the target calls — see [`automation-scripts.md`](automation-scripts.md).
+  A reasonably short command line in a recipe is correct.
+  Other code belongs in a script that the target calls — see *Code in its own file* above and [`automation-scripts.md`](automation-scripts.md).
 - **Constants at the top of the file**, above the first target.
   The constants that a user can override are the arguments: `make bump-version VERSION=1.2.3`.
 - **Each target has more than one line, and its first line is `@` and a short comment** that says what the target does.
@@ -758,6 +862,10 @@ ignored:
 ```
 
 - **Linted with `hadolint`**, which also runs `shellcheck` on each `RUN` instruction.
+- **A `RUN` instruction holds a reasonably short command line**; longer code is a script that the build copies and runs (`COPY docker/setup.sh /tmp/`, then `RUN sh /tmp/setup.sh`).
+  `shellcheck` reads a `RUN` instruction, but no tool reads the code of another language inside it — see *Code in its own file* above.
+- **The first Dockerfile comes with a `.dockerignore`**, which has the entries of `.gitignore` and `.git`.
+  Docker does not read `.gitignore`, so without it `COPY . .` puts the caches, the virtualenvs and the local settings into the image.
 - **Each Compose file is validated with `docker compose config --quiet`**: the schema, the variables and the references between services.
   Validate each combination of files that a command uses, because an override file alone can be incomplete: `docker compose -f compose.base.yml -f compose.test.yml config --quiet`.
 
@@ -857,9 +965,9 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
 - **Declare `permissions`**: start with `contents: read`, and add a scope only when a step needs it.
 - **End each step name with a related emoji.**
   The log shows many similar names, and the emoji helps you find the failed one.
-- **A `run:` block holds one short command, with `shell: bash`.**
-  Code longer than approximately three lines goes in [`../.github/scripts/`](../.github/scripts/).
-  Shell code inside YAML cannot be linted, run locally or tested.
+- **A `run:` block holds a reasonably short command line, with `shell: bash`.**
+  Other code goes in [`../.github/scripts/`](../.github/scripts/) — see *Code in its own file* above.
+  Code inside YAML cannot run locally, and it has no tests.
 - **Two or three steps that occur together in more than one workflow become a composite action**, written at `.github/actions/<name>/action.yml` and used as `./.github/actions/<name>`.
   Copies become different, and the copy that changes is the copy that nobody looks at.
 - **Pin each action to a major tag** (`@v4`), which gets security fixes without a version change.
@@ -921,6 +1029,7 @@ All other rows are `not yet enforced`, and they name the `TODO.md` item that wil
 | LaTeX | `chktex`, `latexindent` | `.latexindent.yaml`, created with the first document | `chktex -q -I0 -n1 -n8 -n24 -n44 <files>` and `latexindent -k -l -s <files>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | VHDL | GHDL | — | `ghdl -a --std=08 <file>` | <!-- PLACEHOLDER: enforced (CI), or not yet enforced with its `TODO.md` item --> |
 | Protocol Buffers | `buf lint`, `buf format`, `buf breaking` | `buf.yaml`, created with the first file | `buf lint`, `buf format -d --exit-code` and `buf breaking --against '.git#branch=main'` | not yet enforced — no `.proto` file here yet |
+| SQL | `sqlfluff` | `.sqlfluff`, created with the first file | `sqlfluff lint` | not yet enforced — no SQL here yet |
 | Shell | `shellcheck`, `shfmt` | `.shellcheckrc`, created with the first script | `shellcheck .github/scripts/*.sh` and `shfmt -d .` | not yet enforced — no scripts here yet |
 | Makefile | `checkmake` | `checkmake.ini`, found without a setting | `checkmake Makefile` | not yet enforced — no Makefile here yet |
 | Dockerfile | `hadolint` | `.hadolint.yaml`, created with the first file | `hadolint $(git ls-files '*Dockerfile*')` | not yet enforced — no Dockerfile here yet |
@@ -980,6 +1089,7 @@ ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 Some of these rules enforce the guidelines above directly.
 `magic-value-comparison` (`PLR2004`) is "named constants", `import-outside-top-level` (`PLC0415`) is "imports at the top", and `PTH` is "pathlib, not os.path".
 `ANN` is "type hints", `I` is the import order, `FIX` is "no `TODO` comments", and `D` with `DOC` is the docstring convention.
+`S602`, `S604`, `S605` and `S608` are "no code in a string" for shell commands and SQL.
 
 The same commands run in CI, in [`../.github/workflows/lint.yaml`](../.github/workflows/lint.yaml).
 CI runs only what you can run locally; if not, the person who gets a failure cannot reproduce it.

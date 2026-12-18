@@ -1,5 +1,17 @@
-# The tool caches that the commands in memory/commands.md produce.
+# Each path that a tool makes, with a pattern that also matches the variants of
+# its name. The rule is in memory/dos-and-donts.md. A tool that does not read
+# this file gets the same paths in its own config: .taplo.toml for taplo.
+
+# The caches of the commands in memory/commands.md.
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
 __pycache__/
+
+# Installed trees: Python virtualenvs (venv, .venv312, venv-3.12) and npm packages.
+.venv*/
+venv*/
+node_modules/
+
+# The local settings of an agent: each person approves different commands.
+.claude/settings.local.json

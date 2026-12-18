@@ -250,6 +250,8 @@ Then check by hand what the script cannot check:
 - No `<placeholder>` and no `PLACEHOLDER` comment stays in a section that you say you filled.
 - The repository tree in `AGENTS.md` agrees with the real repository.
 - The test command in `memory/commands.md` is the real one.
+- After you run the commands of the project, `git status --short` shows no file that a tool made.
+  Add each such path to `.gitignore` — see the ignore rule in `memory/dos-and-donts.md`.
 - Nothing that you wrote gives an incident, a number or a limit that you did not get from the repository or from the user.
   Read your own "because" clauses again for this specific problem: it is the typical failure of a careful adaptation.
 
@@ -273,6 +275,7 @@ Also report which documents the project does not need yet in your opinion, and w
   Add a job for each language when you fill the linter table.
   Also think about a pre-commit hook with the same commands, so that failures occur before the push and not after it.
 - Think about an allowlist for the read-only commands that this project runs all the time, so that agents do not stop at permission prompts.
+  Keep it in the local settings of the agent, which `.gitignore` lists, and do not commit it.
 - Commit the adaptation as one commit, separate from all code changes.
 
 ---

@@ -6,6 +6,10 @@
 # before it and no alignment. Then a new long entry changes one line, not the
 # alignment of a whole block.
 
+# Taplo does not read .gitignore, so it gets the installed trees of .gitignore
+# here. A virtualenv holds TOML files that this repository does not own.
+exclude = ["**/.venv*/**", "**/venv*/**", "**/node_modules/**"]
+
 [formatting]
 column_width = 1000
 indent_string = "    "
