@@ -60,7 +60,7 @@ If two rows match, read both; if no row matches, read nothing more and continue.
 | gitignore, dockerignore, untracked, cache, venv, lock file, new file appeared, compare results, reproduce a number, changed a default, settings of a checkpoint | [`dos-and-donts.md`](dos-and-donts.md) |
 | write a proposal, change of direction, draft, temp doc, work in progress, not settled | [`dos-and-donts.md`](dos-and-donts.md), the temp-doc rule |
 | project stops, close the project, shut down, new doc, which file to create | [`README.md`](README.md), the growth table |
-| ci, workflow, github actions, pipeline, build failed, red build, runner image, setup-python, pipx, zizmor, secrets, gitleaks, codeql | [`coding-guidelines.md`](coding-guidelines.md) |
+| ci, workflow, github actions, pipeline, build failed, red build, runner image, setup-python, zizmor, secrets, gitleaks, codeql | [`coding-guidelines.md`](coding-guidelines.md) |
 | when did this change, who changed, regression, it used to, history | [`../CHANGELOG.md`](../CHANGELOG.md) and [`changelog-archive/`](changelog-archive/) |
 | what's next, roadmap, open work, what's left, backlog | [`../TODO.md`](../TODO.md) |
 

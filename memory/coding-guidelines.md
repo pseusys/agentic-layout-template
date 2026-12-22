@@ -1053,7 +1053,6 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
 - **Set up each language and tool that a job uses, with its version, in a step of its own**: for example `actions/setup-python` and `actions/setup-node`.
   The default versions of a runner image change without a sign, and a job that depends on them breaks with a new image.
   Keep the versions in one `env` block of the workflow.
-  Install `pipx` with the Python of the job (`python -m pip install pipx`), and run it as `python -m pipx`.
   For a tool that has no setup action, add a step that prints and checks its version.
 - **End each step name with a related emoji.**
   The log shows many similar names, and the emoji helps you find the failed one.
