@@ -1,6 +1,6 @@
 # DO and DO NOT
 
-*keywords:* coding standards, conventions, workflow, markdown, linting, evidence, pre-registration, provenance, same inputs, reproduce a number, subset, effect size, long jobs, gitignore, dockerignore, ignore, untracked, lock file
+*keywords:* coding standards, conventions, workflow, markdown, linting, evidence, pre-registration, provenance, same inputs, reproduce a number, subset, effect size, long jobs, gitignore, dockerignore, ignore, untracked, lock file, unlinted, repository-wide rewrite, diff size, temp doc, .temp.md, watch a test fail, mutation, settings of a result, no default, reported score, best checkpoint, default change, harness knob, independent split, launch, scheduler, session ends, machine is free, progress file, running queue, worktree
 
 <!-- PLACEHOLDER: add the terms of this project to the keywords line above. -->
 
@@ -60,6 +60,14 @@ For example, commit a lock file only when the project needs reproducible builds.
 CI fails when the checks leave a file that git does not ignore.
 *Because:* a path that is not ignored goes into the next commit of its directory and into the next `COPY . .` of an image.
 Also, a linter that reads it gives findings that nobody can fix: markdownlint read `.pytest_cache/` until its config used `.gitignore`.
+An ignored path is also an unlinted path, because ruff, Biome and markdownlint skip what `.gitignore` lists.
+That is correct for downloaded sources, and wrong for code that the project writes: never ignore such code.
+
+**DO prove a change to the whole repository on one file first.**
+Run the search and replace, or the reformat, on one file, and read all of its diff.
+Then run it on all files, and compare `git diff --shortstat` with the number of lines that the change must touch.
+*Because:* one regex pass broke the indentation of 152 Python files, and a second pass changed each `forward()` to `forward`.
+`git diff --shortstat` showed approximately 2,600 changed lines where approximately 300 were expected, and `git checkout` undid both passes.
 
 <!--
   PLACEHOLDER: the rule for constants that exist in more than one place.
@@ -127,6 +135,17 @@ In a comment, indent an example line by two more spaces, so that the script does
 Link to the document that owns the fact, so that the link stays correct when that document changes.
 Two copies become different, and neither copy says which one is out of date.
 
+**DO use a temp doc, `docs/<NAME>.temp.md`, for a concept that is not settled yet.**
+For example: a table that fills as runs report, parameters that are not verified yet, or a proposal that the owner did not agree to.
+
+- Its first lines say what it refines, give a status with a date, and say where its content goes when it closes.
+- It is never the only home of a finding: a result goes to `CHANGELOG.md` or to `memory/` when somebody knows it.
+- Nothing permanent links to it, because it gets deleted.
+  Only `TODO.md` and other temp docs link to it, and `CHANGELOG.md` gives its name as text; `verify_memory.py` checks this.
+- The normal doc rules apply to it: one sentence per line, STE, and the linters.
+- When the concept settles, move the content and delete the temp doc in one commit.
+  A decision goes to `CHANGELOG.md` and to its `memory/` doc, and a rejection goes to [`rejected-ideas.md`](rejected-ideas.md).
+
 **DO keep the two indexes in agreement with the files.**
 A new `memory/` doc needs three edits in one commit: the file, a row in [`README.md`](README.md), and a row in [`keywords.md`](keywords.md).
 A deleted doc needs the same three edits in reverse.
@@ -139,7 +158,7 @@ A deleted doc needs the same three edits in reverse.
 python memory/scripts/verify_memory.py
 ```
 
-It checks the links, both indexes, and the rule of one sentence per line.
+It checks the links, both indexes, the links to temp docs, and the rule of one sentence per line.
 Structural problems make the run fail; style problems only give warnings, unless you add `--strict`.
 `--fix` splits lines that have more than one sentence, in place, before you check.
 
@@ -182,6 +201,13 @@ Name the check that would fail if the change were wrong, and run that check.
   Another example is a green unit test for a path that only an end-to-end run uses.
 -->
 
+**DO watch each new test fail before you trust it.**
+Break the code that the test guards, and run the test.
+When the test fails, restore the code.
+A test that you never saw fail, or that failed only on an import error, is a claim, not a check.
+*Because:* three guard tests were written before their code, but they ran first after the code existed.
+With its guard deleted, one of them still passed: a library error gave by accident the result that it asserted.
+
 **DO check that two results come from the same inputs before you compare them.**
 The build, the data, the config and the version of the code must agree, or the difference shows nothing.
 If you cannot show that, write so next to the number.
@@ -193,11 +219,21 @@ Nobody can check a number that nobody can make again.
 *Because:* 15 analysis scripts that were never in git were deleted together with their outputs.
 Nobody can make again the numbers that the docs quote from them.
 
+**DO read the settings of a result from the result itself**, not from the defaults of the tool that reads it.
+A checkpoint, a report or an output file records the settings that made it, and the next stage uses those settings.
+Give such parameters no default, so that a caller cannot use a different value without a sign.
+*Because:* for five weeks, a second training stage built its targets from its own defaults, not from the settings of the weights that it loaded.
+Nothing failed, and the loss looked normal.
+
+**DO make sure that the number that a run reports and the file that it saves describe the same state.**
+*Because:* a training script printed its final score before it loaded the best checkpoint again.
+For its whole history, the printed number described a network that the script then discarded.
+
 <!--
   THE REST OF THIS SECTION APPLIES ONLY IF THE PROJECT MEASURES ITSELF WITH NUMBERS.
-  If success here is qualitative, keep only the five rules above and delete the rest.
+  If success here is qualitative, keep only the rules above this comment and delete the rest.
   An evidence section can be full of statistics rules for numbers that the repository does not produce.
-  Then people read it once and ignore it, also the five rules that did apply.
+  Then people read it once and ignore it, also the rules that did apply.
 
   If the project measures itself, the prompts below are a start.
   Each one needs an incident of this project, and each one goes with a document that you create when the project needs it — see `README.md`.
@@ -209,6 +245,11 @@ Nobody can make again the numbers that the docs quote from them.
 
   **DO repeat the test on an independent part of the data** before you act on a result for one segment.
     A split into two halves is the fast version.
+    Check first that the part is independent: a `split="test"` once loaded the training file, so the two results were two samples of one data set.
+
+  **A NUMBER THAT MOVES WITH A SETTING OF THE TEST HARNESS MEASURES THE HARNESS.**
+    The batch size, the evaluation settings, the checkpoint selection and the split are settings of the harness, not of the model.
+    Add the incident of this project, for example: "the AUC rose from 0.9644 at batch 1 to 0.9810 at batch 64, because the batch went into the beam axis".
 
   **A SUBSET CAN RANK THE CANDIDATES; IT CANNOT GIVE THE SIZE OF AN EFFECT.**
     Do not quote a size that you measured on a subset without the size on the full set next to it.
@@ -243,6 +284,11 @@ After each change, find the stages that it affects, and run only those stages ag
   DELETE it only if nothing here runs all the time.
 -->
 
+**DO search the docs for the numbers that a default gives, when you change that default.**
+Each doc that quotes such a number is out of date, and nothing shows it.
+*Because:* a calibrated radius changed from 0.8 m to 0.30 m, and four docs kept the numbers from before the change.
+They were wrong by up to 2x, and only a disagreement between two docs showed it.
+
 **DO check that the code reads a config setting** before you depend on that setting.
 <!-- PLACEHOLDER: name the settings in this project that no code reads, because a change to one of them has no effect and gives no error. -->
 
@@ -262,6 +308,27 @@ When a command that you need is not on the approved list, ask the user to add it
 
 **DO write a script the second time that you do a task by hand.**
 The rule and the conventions are in [`automation-scripts.md`](automation-scripts.md).
+
+**DO start a long job outside the session of the agent.**
+The job is a child of the session, so it stops when the session ends.
+On Windows, this is also true for a child that started detached, because the session holds its whole process tree.
+A background command of an agent can also stop after approximately 30 minutes.
+Use a scheduler of the system, for example Task Scheduler on Windows, or `systemd-run` or `cron` on Linux.
+*Because:* a run of 6.8 hours stopped with its session, three hours after its last epoch, and only an old progress file showed it.
+
+**DO check with a script that the machine is free before you start a heavy command.**
+No other job must run, and enough memory must be free.
+Chain the check before the command with `&&`.
+*Because:* a test run on a machine with a live training run killed the training run twice.
+
+**DO report the state of a job from its progress file, with the time of its last line.**
+A watcher that prints nothing is not evidence: a watcher that stopped is as silent as the watcher of a healthy job.
+When the jobs of a project run longer than a session, write `long-running-tasks.md` — see the growth table in [`README.md`](README.md).
+
+**DO NOT edit the code that a running job or queue reads.**
+A job imports the files on disk when it starts, and the test gate of a queue reads them too.
+Edit in a `git worktree`, and merge between runs.
+*Because:* a queue gate failed three tests because somebody edited a file while the gate ran; the same tests passed on the finished file.
 
 <!--
   PLACEHOLDER: what nobody must ever commit, and why.

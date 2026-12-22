@@ -48,7 +48,7 @@ from re import compile as re_compile
 from sys import stderr
 from tokenize import COMMENT, generate_tokens
 
-from verify_memory import EXIT_MISUSE, EXIT_OK, EXIT_PROBLEMS, MEMORY_DIR, skipped
+from verify_memory import EXIT_MISUSE, EXIT_OK, EXIT_PROBLEMS, MEMORY_DIR, printable, skipped
 
 ENCODING = "utf-8"
 MAX_WORDS = 25
@@ -218,8 +218,8 @@ def replacement_message(word: str) -> str:
     """Return the message for a replaced word, with its replacement and its STE rule."""
     replacement, rule = REPLACED_WORDS[word]
     if replacement is None:
-        return f'"{word}" — delete it [STE {rule}]'
-    return f'"{word}" — write "{replacement}" [STE {rule}]'
+        return f'"{word}" - delete it [STE {rule}]'
+    return f'"{word}" - write "{replacement}" [STE {rule}]'
 
 
 def check_unit(unit: Unit, max_words: int) -> tuple[int, list[Finding]]:
@@ -240,7 +240,7 @@ def check_unit(unit: Unit, max_words: int) -> tuple[int, list[Finding]]:
             findings.append(Finding(unit.path, unit.line, f"{len(words)} words in one sentence (limit {max_words}) [STE 6.3]"))
     unquoted = QUOTE.sub(" ", text)
     findings.extend(Finding(unit.path, unit.line, f'contraction "{match.group(0)}" [STE 4.2]') for match in CONTRACTION.finditer(unquoted))
-    findings.extend(Finding(unit.path, unit.line, f'phrasal verb "{match.group(0)}" — write "{verb}" [STE 9.3]') for pattern, verb in PHRASAL_VERB_PATTERNS for match in pattern.finditer(unquoted))
+    findings.extend(Finding(unit.path, unit.line, f'phrasal verb "{match.group(0)}" - write "{verb}" [STE 9.3]') for pattern, verb in PHRASAL_VERB_PATTERNS for match in pattern.finditer(unquoted))
     for word in WORD.findall(unquoted):
         key = word.lower()
         if key not in REPLACED_WORDS:
@@ -262,7 +262,7 @@ def main() -> int:
 
     root = Path(args.root).resolve()
     if not (root / MEMORY_DIR).is_dir():
-        print(f"no {MEMORY_DIR}/ directory under {root}; run from the repository root", file=stderr)
+        print(printable(f"no {MEMORY_DIR}/ directory under {root}; run from the repository root"), file=stderr)
         return EXIT_MISUSE
 
     files = prose_files(root, args.exempt)
@@ -276,11 +276,11 @@ def main() -> int:
 
     for finding in sorted(findings, key=lambda item: (item.path, item.line)):
         if args.github:
-            print(f"::warning file={finding.path},line={finding.line}::{finding.message}")
+            print(printable(f"::warning file={finding.path},line={finding.line}::{finding.message}"))
         else:
-            print(f"warn   {finding.path}:{finding.line}: {finding.message}")
-    print(f"ok     checked {sentences} sentences in {len(files)} files")
-    print(f"\n{len(findings)} warnings")
+            print(printable(f"warn   {finding.path}:{finding.line}: {finding.message}"))
+    print(printable(f"ok     checked {sentences} sentences in {len(files)} files"))
+    print(printable(f"\n{len(findings)} warnings"))
 
     if args.strict and findings:
         return EXIT_PROBLEMS

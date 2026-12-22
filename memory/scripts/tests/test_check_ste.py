@@ -51,12 +51,12 @@ def test_contraction_gives_its_rule() -> None:
 
 def test_replaced_word_gives_its_rule() -> None:
     """A word that is not approved gives its replacement and the number of the STE rule."""
-    assert messages("Utilize the script.") == ['"utilize" — write "use" [STE 1.1]']
+    assert messages("Utilize the script.") == ['"utilize" - write "use" [STE 1.1]']
 
 
 def test_latin_abbreviation_gives_its_recommendation() -> None:
     """A Latin abbreviation gives its replacement and the STE recommendation."""
-    assert messages("Write one line, e.g. a command.") == ['"e.g." — write "for example" [STE GR-6]']
+    assert messages("Write one line, e.g. a command.") == ['"e.g." - write "for example" [STE GR-6]']
 
 
 def test_approved_word_thus_gives_no_finding() -> None:
@@ -66,12 +66,12 @@ def test_approved_word_thus_gives_no_finding() -> None:
 
 def test_hence_becomes_thus() -> None:
     """STE does not approve "hence", and "thus" has the same meaning."""
-    assert messages("Hence, the check stops.") == ['"hence" — write "thus" [STE 1.1]']
+    assert messages("Hence, the check stops.") == ['"hence" - write "thus" [STE 1.1]']
 
 
 def test_phrasal_verb_gives_its_replacement() -> None:
     """A phrasal verb in any form gives the approved verb and the number of the STE rule."""
-    assert messages("The config turns on the rule.") == ['phrasal verb "turns on" — write "activate" [STE 9.3]']
+    assert messages("The config turns on the rule.") == ['phrasal verb "turns on" - write "activate" [STE 9.3]']
 
 
 def test_phrasal_verb_in_quotes_gives_no_finding() -> None:

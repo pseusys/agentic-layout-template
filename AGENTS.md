@@ -14,6 +14,7 @@ Read the docs that the task needs, before you act and not after:
 - **Before you debug a problem in the environment** (encoding, paths, the shell, a library that does not import), read [`memory/gotchas.md`](memory/gotchas.md).
 - **Before you run a command that you invented**, look in [`memory/commands.md`](memory/commands.md) for the command that exists.
 - **Before you say that a change is complete**, read the evidence rules in [`memory/dos-and-donts.md`](memory/dos-and-donts.md) again.
+- **After a restart of the session**, read the progress file of each long job and the list of running processes before you act.
 
 ## Development routine
 
@@ -48,6 +49,8 @@ If you skip a step, say so and give the reason: a skipped step is a decision, no
    Also name the items that you put in the queue and where, and the changes to `TODO.md`.
 
 Update the documentation in the same step as the change, not after step 9.
+A concept that is not settled yet, for example a table that fills as runs report, gets a temp doc, `docs/<NAME>.temp.md`.
+Its rules are in [`memory/dos-and-donts.md`](memory/dos-and-donts.md), and nothing permanent links to it.
 
 ## What this is
 
@@ -116,6 +119,7 @@ Full index: [`memory/README.md`](memory/README.md).
 <project-root>/
 ├── AGENTS.md / README.md / CHANGELOG.md / TODO.md
 ├── memory/                  ← the knowledge base (start at memory/README.md)
+├── docs/*.temp.md           ← temp docs: concepts that are not settled; deleted when they settle
 ├── <secrets-file>           ← not committed; <template-file> is the template
 │
 ├── <entrypoint>             ← what it does
@@ -187,7 +191,7 @@ Put less important text *below* it, and mark it clearly as detail.
 | **Results** | The numbers, **as a table or a chart** where one fits. |
 | **Needs attention** | What is wrong, what has a risk, and what needs a decision from the owner. If there is nothing, say so. |
 | **Next** | What you suggest, and why you suggest it and not an alternative. |
-| **Running** | **One line.** Every background job that runs when you write, with its progress. `none` if there are none. |
+| **Running** | **One line.** Every background job that runs when you write, with its progress, `now` (the time of the reading) and `next` (the time of the next scheduled check, never a guessed end). A job of a few minutes needs no times. `none` if there are none. |
 
 <!--
   PLACEHOLDER (rule 2b): the main metric of the project, and what must never replace it.
@@ -205,6 +209,13 @@ Continue to make your own proposals: suggest options, and say which option you w
 **4. Keep the plan of the session in `TODO.md` §A while you work**, not at the end.
 If nobody writes down an agreed idea, it is lost.
 Add the item when it is agreed, with What / How / Why.
+
+**4b. Delete a closed `TODO.md` item when `CHANGELOG.md` has its entry.**
+`TODO.md` is the queue and `CHANGELOG.md` is the record, so a closed item that stays is a second copy that becomes out of date.
+Before you delete the item, move each finding that the entry does not hold to the doc where it belongs.
+Never renumber the items, so that a number means the same item in each commit.
+An item number occurs only in `TODO.md`, `CHANGELOG.md`, commit messages and `*keywords:*` lines.
+Code, docs, `memory/` and file names give the name of the thing, not its number, so that a reader does not need the queue.
 
 **5. Update the docs in the same step as the change**, not later.
 Always update [`TODO.md`](TODO.md) and [`CHANGELOG.md`](CHANGELOG.md).

@@ -52,6 +52,10 @@ A script that changes files says so in its name, or it needs a flag for it.
 **Report what passed, not only what failed.**
 If a script prints nothing when it succeeds, nobody can tell it from a script that did nothing.
 
+**Print only printable ASCII**, by the rule in [`coding-guidelines.md`](coding-guidelines.md).
+Give each printed text to `printable()` from `verify_memory.py`, which escapes each other character.
+[`scripts/tests/test_ascii_output.py`](scripts/tests/test_ascii_output.py) checks the source, and it runs each script on an ASCII console.
+
 **Delete a script when its task does not exist any more.**
 An unused script becomes wrong faster than an unread document, and it fails with a wrong answer that looks correct.
 
@@ -67,7 +71,7 @@ ruff format --check --config memory/scripts/ruff.toml memory/scripts/
 
 | Script | What it does |
 | --- | --- |
-| [`scripts/verify_memory.py`](scripts/verify_memory.py) | Checks that the internal links resolve, that the two indexes agree with the files on disk, and that each line of Markdown holds one sentence; markdownlint checks the other Markdown rules. Run it before you commit a documentation change. |
+| [`scripts/verify_memory.py`](scripts/verify_memory.py) | Checks that the internal links resolve, that the two indexes agree with the files on disk, that only `TODO.md` and temp docs link to a temp doc, and that each line of Markdown holds one sentence; markdownlint checks the other Markdown rules. Run it before you commit a documentation change. |
 | [`scripts/check_ste.py`](scripts/check_ste.py) | Checks the prose for four breaks of the STE rule: sentences with more than 25 words, contractions, words that this repository replaces, and phrasal verbs. Each finding gives its STE rule number. Its findings are warnings; `--strict` makes them errors. |
 | [`scripts/tests/`](scripts/tests/) | Not a script: the pytest tests of the scripts. Run them with `pipx run pytest memory/scripts`. |
 | [`scripts/ruff.toml`](scripts/ruff.toml) | Not a script: the lint config for this directory, and the worked example for `coding-guidelines.md`. |

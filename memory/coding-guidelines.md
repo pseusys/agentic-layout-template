@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, code in a string, embed, include_str, go:embed, importlib.resources, #embed, sql, sqlfluff, gosec, long jobs, checkpoint, resume, autosave, heartbeat, supervisor, dockerignore, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, ascii, console output, UnicodeEncodeError, cp1252, code in a string, embed, include_str, go:embed, importlib.resources, #embed, sql, sqlfluff, gosec, long jobs, checkpoint, resume, autosave, heartbeat, supervisor, partial file, smoke run, python -u, queue runner, tests, mock, patch, monkeypatch, behavior change, random seed, real size, bug rules first, dockerignore, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
 
 This file says how to write code here, for each language.
 The workflow rules (what to edit, when to make an abstraction, what to run again) are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -30,6 +30,13 @@ The workflow rules (what to edit, when to make an abstraction, what to run again
 **Settle each conflict between a rule and the current repository in one of two ways: write an exception here, or fix the code.**
 Until it is settled, a `TODO.md` item names the conflict and the way that you intend to settle it.
 If a conflict stays open, the next reader thinks that this whole file is only advice.
+
+**When you add a linter to code that already exists, first enforce only the rules that find bugs.**
+For ruff, these are `F`, `E9`, `PLE` and `B`.
+List each deferred rule in the config, with its number of findings, and open a `TODO.md` item for the next group.
+*Because:* on old code, the full rule set of ruff gave approximately 2,800 findings, almost all of them type hints and whitespace.
+A linter that fails on every run teaches people to ignore it.
+The bug rules alone found two hidden crashes, for example a call to a function that the file never imported.
 
 ## Everywhere
 
@@ -61,12 +68,17 @@ If a conflict stays open, the next reader thinks that this whole file is only ad
   Open work goes to [`../TODO.md`](../TODO.md), with What / How / Why.
   Ruff (`FIX`) enforces this for Python, detekt (`ForbiddenComment`) for Kotlin, and `golangci-lint` (`godox`) for Go.
   No linter enforces it for the other languages.
-- **Test code is in its own tree, with the same structure as the source tree.**
-  A helper that only tests use is never in the sources that the tests check.
 - **Spelling is checked with `typos` in every file**, also in names, commands and file names.
   A false finding goes in `_typos.toml` at the root of the repository, which you create with the first false finding.
+- **Command-line output is printable ASCII and line breaks**, unless the project agrees on a different standard and writes it here.
+  This covers messages, help text, progress lines and logs.
+  A program escapes each other character in the text that it echoes from its input, for example a file name: `\xfcber.md`.
+  *Because:* a Unicode arrow in a progress line crashed a download with `UnicodeEncodeError` on a Windows console (cp1252), after 189 MB had arrived.
+  Servers, containers and CI runners often have no UTF-8 locale either.
+  For `scripts/`, [`scripts/tests/test_ascii_output.py`](scripts/tests/test_ascii_output.py) enforces it: the source is ASCII, and a run on an ASCII console does not crash.
 - **Never write code inside a string** — see *Code in its own file* below.
 - **Each long job can stop and resume** — see *Long jobs: save, stop, resume* below.
+- **A test checks the current behavior through real inputs** — see *Tests* below.
 
 ## Code in its own file
 
@@ -121,6 +133,25 @@ The process logged the error and did not exit, and only a heartbeat showed that 
 - **Save the state at a fixed interval and at each natural boundary**: every few minutes, and after each epoch, file, page or batch.
   Write the state to a temporary file, then rename it over the old file.
   Then a crash during the save keeps the last good state.
+- **Write each output under a temporary name, and rename it when it is complete**: first `<name>.partial`, then `<name>`.
+  Write the file that marks the job as finished last, after all other outputs.
+  *Because:* a queue runner stops a job when its declared output file appears.
+  One job wrote that file ten minutes before its end, so the runner killed 2 of its 3 seeds.
+  The report then dropped one method without a sign, and the margin that it quoted grew from +1.98 to +3.56 points.
+- **Before a long job, run the same command on approximately 1% of the data.**
+  The smoke run uses the real data and the real code, and it fails in about a minute when something is wrong.
+  *Because:* three full launches failed, each after 13 minutes, on a crash that a smoke run shows at the first batch.
+- **Start a long Python job with `python -u`**, so that its log gets each line when the job writes it.
+  Python keeps output to a file in a buffer, and a progress bar that writes no line break stays there.
+  *Because:* a redirected log stayed at `0%` while the job ran normally, and the wrong diagnosis cost ten minutes.
+- **Run a sequence of long jobs through one committed queue runner**, not through a copied launcher script for each sequence.
+  The runner retries a job that failed, and it skips a job whose outputs exist.
+  Its `--list` flag prints the real order of the jobs: read it before you start the queue.
+  Each queue has a test that runs the command of each job with `--help`, so that the parser of the job checks each flag.
+  Chain commands with `&&`, never with `;`, so that the chain stops at the first failure.
+  *Because:* each incident with a launcher came from eight hand-made copies of one launcher.
+  Also, a job used three attempts on an argument choice that its parser did not accept.
+  The tests of its queue did not check that choice.
 - **Stop cleanly on a signal**: on `SIGINT` or `SIGTERM`, save the state and exit.
   `docker stop` and `systemctl stop` send `SIGTERM`, and they kill the process when it does not exit in time.
 - **Resume by default**: a new run with the same config continues from the saved state.
@@ -135,6 +166,34 @@ The process logged the error and did not exit, and only a heartbeat showed that 
   The job touches a heartbeat file at a fixed interval.
   The supervisor restarts the job when it exits with an error, or when the heartbeat is older than a limit.
   A GPU driver or a network call can hang a process, and then no exit code comes.
+
+## Tests
+
+A test checks what the code does now, through the inputs and the outputs of the code.
+
+- **Test code is in its own tree, with the same structure as the source tree.**
+  A helper that only tests use is never in the sources that the tests check.
+- **Test the current behavior, not the change from an earlier version.**
+  Do not assert that an old behavior is gone, and do not keep an old implementation to compare with the new one.
+  A test for a fixed bug gives the input that showed the bug, and it asserts the correct result.
+  The history of a behavior is in git and in [`../CHANGELOG.md`](../CHANGELOG.md).
+  A test of a change has no meaning after the merge, and it stays in the suite.
+- **Do not patch code in a test**: no `mock.patch`, no `monkeypatch.setattr`, no `jest.mock`, and no other replacement of a function, a class or a module.
+  Give the code real inputs: arguments, files in a temporary directory, and the environment of a subprocess.
+  A patched test checks how the code calls its parts.
+  So it fails after a correct refactor, and it passes when the real part is broken.
+  When the code needs an outside system, for example a network service, it gets that system as an argument.
+  The test then gives a small fake.
+  For Python, ruff enforces this with `banned-api` (`TID251`), which bans `unittest.mock` and `pytest_mock`.
+  No linter finds the `monkeypatch` fixture or a patch in another language, so the reviewer checks those.
+- **Assert a guarantee of the code, not an accident of one random seed.**
+  When a result depends on a random draw, assert only what the code promises for every draw.
+  *Because:* three tests asserted a property of the random weights of an untrained network, and each one cost a test.
+- **For each size that a test makes small, add one case at the real size.**
+  A small size can be below a limit in the config, and then no test can find that limit.
+  *Because:* 24 tests passed on scans of 16 beams.
+  A cap of 90 beams in the model cut the input without an error, and the real scans of 450 beams crashed three launches.
+- **Watch each new test fail before you trust it** — see *Evidence* in [`dos-and-donts.md`](dos-and-donts.md).
 
 ## Python
 
@@ -1090,6 +1149,7 @@ Some of these rules enforce the guidelines above directly.
 `magic-value-comparison` (`PLR2004`) is "named constants", `import-outside-top-level` (`PLC0415`) is "imports at the top", and `PTH` is "pathlib, not os.path".
 `ANN` is "type hints", `I` is the import order, `FIX` is "no `TODO` comments", and `D` with `DOC` is the docstring convention.
 `S602`, `S604`, `S605` and `S608` are "no code in a string" for shell commands and SQL.
+`banned-api` (`TID251`) is "no patch in a test".
 
 The same commands run in CI, in [`../.github/workflows/lint.yaml`](../.github/workflows/lint.yaml).
 CI runs only what you can run locally; if not, the person who gets a failure cannot reproduce it.

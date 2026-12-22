@@ -7,6 +7,9 @@ Decisions not to do something are in [`memory/rejected-ideas.md`](memory/rejecte
 Each item gives **What / How / Why**, so that a later agent can act on it without the conversation that produced it.
 If you add an item and cannot write all three, the item is not ready yet.
 
+A closed item leaves this file when `CHANGELOG.md` has its entry — see reply rule 4b in [`AGENTS.md`](AGENTS.md).
+Nobody renumbers the items, so the gaps in the numbers are intentional.
+
 ## The tiers
 
 <!--
@@ -72,12 +75,8 @@ Each change here has no effect in production until the next deploy, so **do not 
 -->
 
 <!--
-  OPTIONAL SUB-SECTION: "Completed and removed (<date range>)".
-  WHAT: a table of the items that left §A: what the item was, its result in a few words, and WHERE the details are.
-  Also record the results "closed negative" and "rejected".
-  WHY: this file contains only open questions, so a finished item must leave it.
-  But if you only delete the item, the pointer is lost, and the next agent proposes it again.
-  The table is a pointer, not a record: one line, and it goes at the next restructure.
+  A CLOSED ITEM: delete it in the commit that adds its entry to `CHANGELOG.md`, and keep its number unused.
+  The entry is the pointer, so this file keeps no table of closed items.
   NOTE: a negative result is as valuable as a positive result, and it must go to `memory/rejected-ideas.md`; if not, somebody proposes it again within weeks.
 -->
 
@@ -157,5 +156,5 @@ Each change here has no effect in production until the next deploy, so **do not 
   WHY: "decide if we do this at all" and "do this" are different steps.
   When they stay separate, no agent starts half of a strategic change that nobody agreed to.
   Each item ends with the question that the owner must answer.
-  An item that needs more than one paragraph links to its `memory/proposal-<slug>.md` — see the growth table in `memory/README.md`.
+  An item that needs more than one paragraph links to its temp doc, `docs/<NAME>.temp.md`, with the status `not agreed` — see `memory/dos-and-donts.md`.
 -->

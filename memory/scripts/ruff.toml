@@ -186,6 +186,13 @@ ignore = [
 #   "path/to/entrypoint.py" = ["missing-type-function-argument"]   # ANN001: script entry point, argv has no type
 #   "path/to/generators/*.py" = ["magic-value-comparison"]   # PLR2004: the numeric constants are the content of these files
 
+# A test gives the code real inputs, and it does not patch the code. See
+# "Tests" in memory/coding-guidelines.md. The `monkeypatch` fixture of pytest
+# is not an import, so the reviewer checks it.
+[lint.flake8-tidy-imports.banned-api]
+"unittest.mock" = { msg = "do not patch code in a test; give it real inputs - see Tests in memory/coding-guidelines.md" }
+"pytest_mock" = { msg = "do not patch code in a test; give it real inputs - see Tests in memory/coding-guidelines.md" }
+
 # Google-style docstrings. This convention also settles the two pairs of rules
 # that conflict: D203/D211 and D212/D213. It also deactivates the section rules
 # that apply only to the numpy style.

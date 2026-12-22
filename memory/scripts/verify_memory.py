@@ -7,12 +7,16 @@ Checks, in order:
   2. index      memory/README.md lists each memory doc, and only real ones
   3. keywords   memory/keywords.md routes to each memory doc, and only real ones
   4. header     each memory doc has a *keywords:* line near its title
-  5. style      one sentence on each line of Markdown; markdownlint checks the other rules
+  5. temp docs  only TODO.md and other temp docs link to a temp doc (*.temp.md)
+  6. style      one sentence on each line of Markdown; markdownlint checks the other rules
 
-Structural problems (1-4) are errors, and they make the run fail.
-Style problems (5) are warnings, unless you add --strict.
+Structural problems (1-5) are errors, and they make the run fail.
+Style problems (6) are warnings, unless you add --strict.
 
---style-exempt removes a path from check 5 only; checks 1-4 still run on all files.
+--style-exempt removes a path from check 6 only; checks 1-5 still run on all files.
+
+The output is printable ASCII, so that the script runs on every console. Each
+other character prints as its Python escape, also in a file name or a link.
 
 The script uses only the standard library, by the rule in
 memory/automation-scripts.md. It follows the Python rules in
@@ -45,6 +49,9 @@ ENCODING = "utf-8"
 NEWLINE = "\n"
 POSIX_SEP = "/"
 MARKDOWN_SUFFIX = ".md"
+# A temp doc gets deleted when its work closes. Only TODO.md and other temp docs can link to it.
+TEMP_SUFFIX = ".temp.md"
+TEMP_LINKERS = {"TODO.md"}
 
 MEMORY_DIR = "memory"
 INDEX_FILENAME = "README.md"
@@ -82,6 +89,11 @@ ORDINAL = re_compile(r"^\s*(?:[-*+]|[A-Za-z]{0,2}\d+[a-z]?\.|\d+\.)\s+")
 ABBREV = re_compile(r"(?:e\.g|i\.e|etc|vs|cf|approx|al|resp|Dr|Mr|Mrs|Ms|No|Fig|Sec|Ch|St|Inc|Ltd|Jr|Sr|a\.m|p\.m)\.$", IGNORECASE)
 SENTENCE_BREAK = re_compile(r"""[.!?]["')\]]?\s+(?=["'(\[]?[A-Z])""")
 KEYWORDS_LINE = re_compile(r"^\*keywords:\*\s+\S.*$", MULTILINE)
+
+
+def printable(text: str) -> str:
+    r"""Return text with each character outside printable ASCII and line breaks as its Python escape, such as \u2014."""
+    return "".join(char if char == NEWLINE or " " <= char <= "~" else char.encode("unicode_escape").decode("ascii") for char in text)
 
 
 def blank(match: Match[str]) -> str:
@@ -204,6 +216,23 @@ def check_keywords_header(root: Path, report: Report) -> None:
         report.ok("every memory doc carries a *keywords:* line")
 
 
+def check_temp_links(root: Path, report: Report) -> None:
+    """Check that only TODO.md and other temp docs link to a temp doc, because the temp doc gets deleted."""
+    found = 0
+    for rel in markdown_files(root):
+        if rel in TEMP_LINKERS or rel.endswith(TEMP_SUFFIX):
+            continue
+        text = read(root, rel)
+        for match in LINK.finditer(text):
+            target = match.group(1)
+            if target.endswith(TEMP_SUFFIX):
+                found += 1
+                line = text.count(NEWLINE, 0, match.start()) + 1
+                report.error(f"{rel}:{line}", f"links to a temp doc, which gets deleted: {target}")
+    if not found:
+        report.ok("only TODO.md and temp docs link to temp docs")
+
+
 def sentence_breaks(line: str) -> list[int]:
     """Return the column offsets where a second sentence starts on the same line."""
     stripped = line.strip()
@@ -299,14 +328,14 @@ def main() -> int:
 
     root = Path(args.root).resolve()
     if not (root / MEMORY_DIR).is_dir():
-        print(f"no {MEMORY_DIR}/ directory under {root}; run from the repository root", file=stderr)
+        print(printable(f"no {MEMORY_DIR}/ directory under {root}; run from the repository root"), file=stderr)
         return EXIT_MISUSE
 
     if args.fix:
         report = Report()
         fix_sentence_breaks(root, report, args.style_exempt)
         for line in report.passed:
-            print(f"ok     {line}")
+            print(printable(f"ok     {line}"))
         return EXIT_OK
 
     report = Report()
@@ -314,17 +343,18 @@ def main() -> int:
     check_index(root, MEMORY_INDEX, report)
     check_index(root, KEYWORD_INDEX, report)
     check_keywords_header(root, report)
+    check_temp_links(root, report)
     check_style(root, report, args.style_exempt)
 
     for problem in report.errors:
-        print(f"error  {problem}")
+        print(printable(f"error  {problem}"))
     for problem in report.warnings:
-        print(f"warn   {problem}")
+        print(printable(f"warn   {problem}"))
 
     if not args.quiet:
         for line in report.passed:
-            print(f"ok     {line}")
-        print(f"{NEWLINE}{len(report.errors)} errors, {len(report.warnings)} warnings")
+            print(printable(f"ok     {line}"))
+        print(printable(f"{NEWLINE}{len(report.errors)} errors, {len(report.warnings)} warnings"))
 
     if report.errors or (args.strict and report.warnings):
         return EXIT_PROBLEMS
