@@ -1,12 +1,14 @@
 # Rejected ideas — do not propose them again without new evidence
 
-*keywords:* rejected, tried, did not work, negative result, reopen, settled
+*keywords:* rejected, tried, did not work, negative result, reopen, settled, review, try again
 
 This file records the decisions NOT to do something, so that nobody finds them again and argues about them again from the start.
 The open questions are in [`../TODO.md`](../TODO.md); this file is for the questions that are settled.
 
 Each entry says what was proposed, what was measured, and what new evidence is necessary to open the question again.
 "Rejected" here means *tried, and the result was not worth it*, or *rejected by the owner for design reasons*; it does not mean "never tried".
+Each entry has the date of its decision, so that somebody can see the age of its evidence.
+When the work in §A of [`../TODO.md`](../TODO.md) is done, an item reviews each entry again, and it tries each idea again whose reason is gone.
 
 <!--
   FOR WORK WITH AGENTS, THIS FILE GIVES THE MOST VALUE IN THE KNOWLEDGE BASE.

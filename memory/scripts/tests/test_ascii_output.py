@@ -9,8 +9,9 @@ from verify_memory import ENCODING, MEMORY_DIR, printable
 
 SCRIPTS = Path(__file__).resolve().parent.parent
 # A file name with a character outside ASCII, and the escape that the scripts print for it.
-NON_ASCII_NAME = "\u00fcber.md"
-ESCAPED_NAME = "\\xfcber.md"
+# The character has no decomposed form, so each file system gives back the same name.
+NON_ASCII_NAME = "\u03c0.md"
+ESCAPED_NAME = "\\u03c0.md"
 # A strict ASCII console fails on each other character, as a cp1252 console on Windows fails on most of them.
 ASCII_CONSOLE = {**environ, "PYTHONIOENCODING": "ascii"}
 

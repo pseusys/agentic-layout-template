@@ -1,6 +1,6 @@
 # DO and DO NOT
 
-*keywords:* coding standards, conventions, workflow, markdown, linting, evidence, pre-registration, provenance, same inputs, reproduce a number, subset, effect size, long jobs, gitignore, dockerignore, ignore, untracked, lock file, unlinted, repository-wide rewrite, diff size, temp doc, .temp.md, watch a test fail, mutation, settings of a result, no default, reported score, best checkpoint, default change, harness knob, independent split, launch, scheduler, session ends, machine is free, progress file, running queue, worktree
+*keywords:* coding standards, conventions, workflow, professional, privacy, personal details, quote, user name, absolute path, markdown, linting, evidence, pre-registration, provenance, same inputs, reproduce a number, subset, effect size, long jobs, gitignore, dockerignore, ignore, untracked, lock file, unlinted, repository-wide rewrite, diff size, temp doc, .temp.md, watch a test fail, mutation, settings of a result, no default, reported score, best checkpoint, default change, harness knob, independent split, launch, scheduler, session ends, machine is free, progress file, running queue, worktree
 
 <!-- PLACEHOLDER: add the terms of this project to the keywords line above. -->
 
@@ -100,6 +100,20 @@ After each change, look for out-of-date imports, function parameters and comment
 
 The docs are as important as the code, so the linters check them as they check the code.
 
+**DO keep the repository professional, and about the work only.**
+This applies to the docs, the code, the comments, the test data and the commit messages.
+
+- Do not write details of the private life of a person, for example what somebody does outside the project, or why the work paused.
+- Do not quote the messages of a conversation.
+  Write the decision and its reason as a rule or as a fact.
+- Do not write a date or a time outside `CHANGELOG.md`, `TODO.md` and `rejected-ideas.md`.
+  There, a date shows the age of an entry, so that somebody can evaluate the entry again.
+- Do not name the apps, the hardware or the CPU architecture of one machine, unless the task names them.
+  Write the requirement, for example "a GPU with 8 GB of memory", not the machine that has it.
+- Do not write a user name, a home directory or an absolute path of one machine.
+
+*Because:* each clone and each fork copies the full history, and a detail stays in the history after a later commit deletes it.
+
 **DO write one sentence per line.**
 Do not wrap lines at a fixed column.
 Then a changed sentence gives a diff of one line, not a diff of a whole paragraph.
@@ -138,7 +152,7 @@ Two copies become different, and neither copy says which one is out of date.
 **DO use a temp doc, `docs/<NAME>.temp.md`, for a concept that is not settled yet.**
 For example: a table that fills as runs report, parameters that are not verified yet, or a proposal that the owner did not agree to.
 
-- Its first lines say what it refines, give a status with a date, and say where its content goes when it closes.
+- Its first lines say what it refines, give its status, and say where its content goes when it closes.
 - It is never the only home of a finding: a result goes to `CHANGELOG.md` or to `memory/` when somebody knows it.
 - Nothing permanent links to it, because it gets deleted.
   Only `TODO.md` and other temp docs link to it, and `CHANGELOG.md` gives its name as text; `verify_memory.py` checks this.
@@ -311,9 +325,9 @@ The rule and the conventions are in [`automation-scripts.md`](automation-scripts
 
 **DO start a long job outside the session of the agent.**
 The job is a child of the session, so it stops when the session ends.
-On Windows, this is also true for a child that started detached, because the session holds its whole process tree.
+On some systems, this is also true for a child that started detached, because the session holds its whole process tree.
 A background command of an agent can also stop after approximately 30 minutes.
-Use a scheduler of the system, for example Task Scheduler on Windows, or `systemd-run` or `cron` on Linux.
+Use a scheduler of the system, for example `systemd-run` or `cron` on Linux, `launchd` on macOS, or Task Scheduler on Windows.
 *Because:* a run of 6.8 hours stopped with its session, three hours after its last epoch, and only an old progress file showed it.
 
 **DO check with a script that the machine is free before you start a heavy command.**

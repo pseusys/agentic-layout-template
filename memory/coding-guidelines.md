@@ -1,6 +1,6 @@
 # Coding guidelines
 
-*keywords:* style, lint, format, ascii, console output, UnicodeEncodeError, cp1252, code in a string, embed, include_str, go:embed, importlib.resources, #embed, sql, sqlfluff, gosec, long jobs, checkpoint, resume, autosave, heartbeat, supervisor, partial file, smoke run, python -u, queue runner, tests, mock, patch, monkeypatch, behavior change, random seed, real size, bug rules first, dockerignore, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
+*keywords:* style, lint, format, cross-platform, portable, platforms, PLATFORM:, port, linux, macos, windows, arm64, x86-64, browser, terminal, encoding, setup-python, setup-node, runner image, ascii, console output, UnicodeEncodeError, cp1252, code in a string, embed, include_str, go:embed, importlib.resources, #embed, sql, sqlfluff, gosec, long jobs, checkpoint, resume, autosave, heartbeat, supervisor, partial file, smoke run, python -u, queue runner, tests, mock, patch, monkeypatch, behavior change, random seed, real size, bug rules first, dockerignore, ruff, clippy, rustfmt, staticcheck, shellcheck, shfmt, hadolint, docker compose, flutter_lints, dart format, biome, c, c++, meson, gcc, clang-format, clang-tidy, java, spotless, error prone, kotlin, ktlint, detekt, gradle, c#, csharpier, dotnet, notebooks, nbstripout, gofmt, glsl, glslang, vhdl, ghdl, ros, sanitizers, qt, nasm, nasmfmt, assembly, latex, latexmk, chktex, latexindent, biblatex, yaml, json, toml, taplo, typos, spelling, mypy, golangci-lint, godox, mnd, zizmor, gitleaks, codeql, buf, protobuf, meson format, scope functions, make, imports, type hints, docstrings, magic numbers, line length
 
 This file says how to write code here, for each language.
 The workflow rules (what to edit, when to make an abstraction, what to run again) are in [`dos-and-donts.md`](dos-and-donts.md); this file is about the code itself.
@@ -40,6 +40,7 @@ The bug rules alone found two hidden crashes, for example a call to a function t
 
 ## Everywhere
 
+- **Write portable code, and mark each part that depends on a platform** — see *Platforms* below.
 - **Do not generate anything that is not used.**
   No functions, constants, variables, types or traits that nothing calls.
 - **A comment describes the code, never how the code came to exist.**
@@ -73,12 +74,38 @@ The bug rules alone found two hidden crashes, for example a call to a function t
 - **Command-line output is printable ASCII and line breaks**, unless the project agrees on a different standard and writes it here.
   This covers messages, help text, progress lines and logs.
   A program escapes each other character in the text that it echoes from its input, for example a file name: `\xfcber.md`.
-  *Because:* a Unicode arrow in a progress line crashed a download with `UnicodeEncodeError` on a Windows console (cp1252), after 189 MB had arrived.
+  *Because:* a Unicode arrow in a progress line crashed a download with `UnicodeEncodeError` on a cp1252 console, after 189 MB had arrived.
   Servers, containers and CI runners often have no UTF-8 locale either.
   For `scripts/`, [`scripts/tests/test_ascii_output.py`](scripts/tests/test_ascii_output.py) enforces it: the source is ASCII, and a run on an ASCII console does not crash.
 - **Never write code inside a string** — see *Code in its own file* below.
 - **Each long job can stop and resume** — see *Long jobs: save, stop, resume* below.
 - **A test checks the current behavior through real inputs** — see *Tests* below.
+
+## Platforms
+
+**Write portable code, and support only the platforms that a test runs on.**
+A platform is an OS and a CPU architecture: Linux, macOS and Windows, on x86-64 and arm64.
+For an app that its users run themselves, the platforms also include their terminals, browsers, screens, input devices and hardware, where these apply.
+Write the target platforms in *What this is* in [`../AGENTS.md`](../AGENTS.md), before the first code that depends on a platform.
+
+- **Use the portable API of the language** for paths, processes, line endings and text encodings, not a shell command or a fixed path separator.
+  Give each read and each write of a text file an explicit encoding, `UTF-8`.
+  Ruff finds a Python file operation without an encoding (`unspecified-encoding`, `PLW1514`).
+- **Choose a dependency only when it has builds for each target platform**, or a portable fallback.
+- **Do not write code for a platform that no test runs on.**
+  For example, while the tests run only on one OS, do not write the branch for another OS.
+  Code that nobody ran is not support: it looks finished, and it fails on its first real use.
+- **Mark each place that depends on a platform** with a comment that starts with `PLATFORM:`, and name the platform and the assumption.
+  Then `grep -rn "PLATFORM:"` lists each place that a port must change.
+  Where you can, put such code in one module, and choose the variant in one place.
+  The comment states a fact about the code, so it is not a `TODO` comment.
+  The open work is in the `TODO.md` item of the port.
+- **Find these places when you design the code, not when you port it.**
+  A place that nobody marked costs a search of the whole code base later.
+- **Give each port to a new target platform its own `TODO.md` item.**
+  The item lists the `PLATFORM:` places, and the test that will prove the port: a CI runner, a device or a browser.
+- **The worked example**: CI runs the tests of `scripts/` on Linux, macOS and Windows.
+  `macos-latest` is arm64, so the run covers two architectures.
 
 ## Code in its own file
 
@@ -649,7 +676,7 @@ comments:
   `MagicNumber` and `ForbiddenComment` stay on, because they enforce "named constants" and "no `TODO` comments".
   <!-- detekt 2.0 runs the ktlint rules itself, through its ktlint wrapper (`dev.detekt:detekt-rules-ktlint-wrapper`).
   Then ktlint is not necessary, by the rule of one tool for each language in *Linters* below.
-  On 2026-11-23, detekt 2.0 is only an alpha release, and the stable detekt 1.23.8 wraps an older ktlint release.
+  detekt 2.0 is only an alpha release, and the stable detekt 1.23.8 wraps an older ktlint release.
   When detekt 2.0 is stable, replace ktlint with the wrapper. -->
 - **Change an object with one chain of calls, not with one statement for each change.**
   Use a chain of collection operations (`filter`, `map`, `fold`), `copy()` of a data class, or a scope function (`apply`, `also`, `let`).
@@ -1021,7 +1048,13 @@ The worked example is [`../.github/workflows/lint.yaml`](../.github/workflows/li
   Do not cancel runs on the default branch, because a cancelled run there leaves a gap that nobody can interpret.
 - **`runs-on: ubuntu-latest`** for each job that does not depend on the platform.
   Use another runner only where the job depends on the platform, and say so in the step name.
+  A job that checks that the code is portable runs on a matrix of `ubuntu-latest`, `macos-latest` and `windows-latest`.
 - **Declare `permissions`**: start with `contents: read`, and add a scope only when a step needs it.
+- **Set up each language and tool that a job uses, with its version, in a step of its own**: for example `actions/setup-python` and `actions/setup-node`.
+  The default versions of a runner image change without a sign, and a job that depends on them breaks with a new image.
+  Keep the versions in one `env` block of the workflow.
+  Install `pipx` with the Python of the job (`python -m pip install pipx`), and run it as `python -m pipx`.
+  For a tool that has no setup action, add a step that prints and checks its version.
 - **End each step name with a related emoji.**
   The log shows many similar names, and the emoji helps you find the failed one.
 - **A `run:` block holds a reasonably short command line, with `shell: bash`.**

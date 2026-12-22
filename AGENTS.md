@@ -58,16 +58,19 @@ Its rules are in [`memory/dos-and-donts.md`](memory/dos-and-donts.md), and nothi
   PLACEHOLDER: what the project is, as a numbered pipeline.
   WHAT: 3-5 numbered steps, one for each stage of the system, in the order in which they run.
   Then give the environment facts that an agent needs before it runs a command.
-  These facts are the storage layer, the working directory, the runtime and how to activate it, and the secrets and how to load them.
-  WHY: an agent that does not know these four facts uses its first three tool calls to find them.
+  These facts are the storage layer, the working directory, the runtime, the secrets and the platforms.
+  Also give how to activate the runtime and how to load the secrets.
+  WHY: an agent that does not know these five facts uses its first three tool calls to find them.
   Write them as bold labels, not as prose, because an agent looks them up and does not read them in order.
   SHAPE:
     **Storage** is <what, and where>.
-    **Working directory** is always <path>.
+    **Working directory** is always <a path relative to the repository root, never an absolute path of one machine>.
     **Runtime**: <version>, activated with <command>.
     **Secrets** are in <file>; load them with <command>.
-  ALSO a status line with a date, above the pipeline: `**Status (<YYYY-MM-DD>):** <the state>.`
+    **Platforms**: <the target platforms>; a test runs now on <the platforms that a test covers>.
+  ALSO a status line, above the pipeline: `**Status:** <the state>.`
   For example: in development, live, paused, or closed.
+  The line has no date: `CHANGELOG.md` has the date of each change of the state.
   WHY: an agent reads the code as a description of a running system, unless the first lines say something different.
   When the project stops, the status line points to `memory/project-outcomes.md`, from the growth table in `memory/README.md`.
   It also names each deleted path that older docs still name, because those docs do not say that the path is gone.
@@ -133,7 +136,7 @@ Full index: [`memory/README.md`](memory/README.md).
 <!--
   PLACEHOLDER: the rules that cost the most when somebody breaks them in THIS project.
   WHAT: an ordered list of ten rules or fewer.
-  Rules 1-3 below apply to almost every project and can stay as they are; rules 4-10 must come from this project.
+  Rules 1-5 below apply to almost every project and can stay as they are; rules 6-10 must come from this project.
   Delete each slot that this project does not fill.
   WHY: agents read a long list of rules too quickly.
   The limit is ten, and three real rules are better than ten weak ones.
@@ -144,14 +147,15 @@ Full index: [`memory/README.md`](memory/README.md).
 1. **Edit before you add**: no early abstraction, no defensive code, no compatibility shims.
 2. **Long explanations go in `memory/`**, not in a docstring or in this file.
 3. **Each long job can stop and resume**: it saves its state, stops cleanly on a signal, and the next run continues from the saved state.
-4. <!-- PLACEHOLDER: the trust rule — the thing in this repository that people often accept as true, but must not.
+4. **The repository is about the work only**: no private details of a person, no quotes from a conversation, and no details of one machine.
+5. **Write portable code, and support only the platforms that a test runs on.**
+   Mark each part that depends on a platform, and give each port a `TODO.md` item — see [`memory/coding-guidelines.md`](memory/coding-guidelines.md).
+6. <!-- PLACEHOLDER: the trust rule — the thing in this repository that people often accept as true, but must not.
      A number, a config file, a status display, or a comment that is no longer true.
      Refer to the place that gives its limits. -->
-5. <!-- PLACEHOLDER: the evidence rule — what must be true before somebody acts on a finding, or says that a change is complete. -->
-6. <!-- PLACEHOLDER: the rule about what you must not do to the running system.
+7. <!-- PLACEHOLDER: the evidence rule — what must be true before somebody acts on a finding, or says that a change is complete. -->
+8. <!-- PLACEHOLDER: the rule about what you must not do to the running system.
      Delete it if nothing here runs all the time. -->
-7. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
-8. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
 9. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
 10. <!-- PLACEHOLDER: a rule of this project, or delete this slot. -->
 
@@ -228,6 +232,7 @@ Put work there when it is agreed, **also work that you can do now but do not nee
 Before you stop, try to finish each item or move it to another tier.
 An item can stay in §A when somebody else owns it, when it waits for an answer, or when it is only in the queue.
 At the end of the session, §A must show the real state; it does not have to be empty.
+When the other work of §A is done, add the item that reviews [`memory/rejected-ideas.md`](memory/rejected-ideas.md); its text is in §A of [`TODO.md`](TODO.md).
 
 ## Internal rules — how to work
 

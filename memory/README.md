@@ -98,7 +98,7 @@ When one occurs, create the file, answer the question in the third column, and a
 | `invalidation-plan.md` | Somebody checked the whole project again by hand at least once. | After this change, what must run again, and what proves that it passed? |
 | `long-running-tasks.md` | A job of the project runs longer than the session of an agent. | How do I start the job so that it outlives the session, how do I watch it, and what does each state of its progress file mean? |
 | `project-outcomes.md` | The project stops, or it pauses for a long time. | What did the project find, with each result in one table? What still runs, how do I stop it, and which command must nobody run? What was deleted, how do I make it again, and what would open the project again? |
-| `experiments/<YYYY-MM>-<slug>.md` | You are about to run something, and you want a specific result. | What did I predict, and what will I do with each possible result? |
+| `experiments/<slug>.md` | You are about to run something, and you want a specific result. | What did I predict, and what will I do with each possible result? |
 
 The last row is the most important: if you write the decision rule after you see the result, the rule always agrees with that result.
 
@@ -107,7 +107,7 @@ The last row is the most important: if you write the decision rule after you see
 - **A `*keywords:*` line** directly under the title, with the symbols that somebody would search for with grep.
   `CHANGELOG.md` uses the same rule, so one search covers both.
 - **Only the present tense.**
-  Dates and history belong in `CHANGELOG.md`.
+  Dates and history belong in `CHANGELOG.md`; in this directory, only `rejected-ideas.md` has dates.
 - **Each rule has its incident**, in a `*Because:*` clause.
 - **Short text.**
   One precise sentence is better than three long ones.

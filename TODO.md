@@ -80,6 +80,20 @@ Each change here has no effect in production until the next deploy, so **do not 
   NOTE: a negative result is as valuable as a positive result, and it must go to `memory/rejected-ideas.md`; if not, somebody proposes it again within weeks.
 -->
 
+<!--
+  THE REVIEW ITEM: when the other work of §A is done, add this item, with the next free number.
+  The reason for a rejection can stop being true, and nobody checks it unless an item asks for it.
+
+    ### A<n>. Review the rejected ideas
+
+    **What.**  Read each entry of `memory/rejected-ideas.md` again, oldest first, and check its reasons against the project now.
+    **How.**   For each entry, check if its "What would reopen it" condition is true now.
+               Also check if its measurement used a tool, a data set or a code path that changed since.
+               An entry whose reason still holds stays as it is.
+               An idea whose reason is gone becomes a new item with What / How / Why, and the test of the idea runs again.
+    **Why.**   A rejection is valid only for the evidence of its date, and the dates of the entries show how old that evidence is.
+-->
+
 ### A1. \<short imperative title\>
 
 <!--
